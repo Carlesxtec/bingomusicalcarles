@@ -827,7 +827,7 @@
             const styleQuery = inputEl.value.trim();
 
             if (!styleQuery) {
-                showToast("Escriu primer un estil musical, artista o dècada (ex: Pop dels 90).", "error");
+                showToast("Escriu primer un estil musical, artista o dècada (ex: Rock de Galícia).", "error");
                 inputEl.focus();
                 return;
             }
@@ -839,45 +839,73 @@
             const customApiKey = localStorage.getItem('bingo_custom_gemini_key') || "";
             let songList = [];
 
-            // 1. Intentem amb Gemini (si estem a l'editor o l'usuari ha posat la seva clau a GitHub)
-            try {
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${customApiKey}`;
-                const payload = {
-                    contents: [{
-                        parts: [{
-                            text: `Genera una llista de 25 cançons molt conegudes, ballables i ideals per a un Bingo Musical basades en aquest estil, dècada o temàtica: "${styleQuery}". Cada element ha de tenir el format exacte "Artista - Títol de la cançó". No repeteixis cap cançó.`
-                        }]
-                    }],
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        responseSchema: {
-                            type: "ARRAY",
-                            items: { type: "STRING" }
+            const promptText = `Genera una llista de 25 cançons molt conegudes, icòniques i ideals per a un Bingo Musical sobre: "${styleQuery}". Respon ÚNICAMENT amb un array JSON de strings en format "Artista - Títol". Sense text extra, sense explicacions i sense markdown. Exemple: ["Artista 1 - Cançó 1", "Artista 2 - Cançó 2"]`;
+
+            // 1. Si l'usuari ha posat la seva clau de Gemini (o estem a l'editor)
+            if (customApiKey) {
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${customApiKey}`;
+                    const payload = {
+                        contents: [{ parts: [{ text: promptText }] }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "ARRAY",
+                                items: { type: "STRING" }
+                            }
+                        }
+                    };
+
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (rawJson) {
+                            const parsed = JSON.parse(rawJson);
+                            if (Array.isArray(parsed) && parsed.length > 0) {
+                                songList = parsed;
+                            }
                         }
                     }
-                };
-
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (response.ok) {
-                    const result = await response.json();
-                    const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (rawJson) {
-                        const parsed = JSON.parse(rawJson);
-                        if (Array.isArray(parsed) && parsed.length > 0) {
-                            songList = parsed;
-                        }
-                    }
+                } catch (e) {
+                    console.warn("Gemini no disponible, provant IA oberta...");
                 }
-            } catch (e) {
-                // Silenciós: passem directament al cercador musical obert via JSONP
             }
 
-            // 2. Mètode universal per a GitHub Pages (sense CORS ni clau API): Cercador musical JSONP
+            // 2. IA Oberta i Gratuïta sense necessitat de clau API (funciona directe a GitHub Pages)
+            if (songList.length === 0) {
+                try {
+                    const seed = Math.floor(Math.random() * 10000);
+                    const openAiUrl = `https://text.pollinations.ai/${encodeURIComponent(promptText)}?seed=${seed}&json=true`;
+                    const response = await fetch(openAiUrl);
+                    
+                    if (response.ok) {
+                        let textResponse = await response.text();
+                        // Netejar possibles marques de codi ```json ... ```
+                        textResponse = textResponse.replace(/```json/gi, '').replace(/```/g, '').trim();
+                        
+                        // Extreure l'array JSON encara que la IA afegeixi alguna frase
+                        const startIdx = textResponse.indexOf('[');
+                        const endIdx = textResponse.lastIndexOf(']');
+                        if (startIdx !== -1 && endIdx !== -1) {
+                            const jsonStr = textResponse.substring(startIdx, endIdx + 1);
+                            const parsed = JSON.parse(jsonStr);
+                            if (Array.isArray(parsed) && parsed.length >= 5) {
+                                songList = parsed.map(s => String(s).trim()).filter(s => s.length > 2);
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Error amb IA oberta, passant al cercador musical...", e);
+                }
+            }
+
+            // 3. Últim recurs: Cercador musical directe via JSONP d'iTunes
             if (songList.length === 0) {
                 const results = await fetchItunesJSONP(styleQuery, 60);
                 if (results.length > 0) {
@@ -905,7 +933,7 @@
                 generatedCards = [];
                 showToast(`Llista de "${styleQuery}" creada (${songList.length} cançons)!`, "success");
             } else {
-                showToast("No s'han trobat prou cançons per a aquesta cerca. Prova amb un altre terme (ex: 'Rock 80s', 'Queen', 'Pop').", "error");
+                showToast("No s'ha pogut generar la llista. Revisa la teva connexió o prova amb un altre terme.", "error");
             }
 
             btnEl.disabled = false;
