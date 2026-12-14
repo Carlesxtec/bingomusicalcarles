@@ -10,8 +10,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- Font Awesome per a icones -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Inter & Outfit -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Inter, Outfit & Cinzel (estil serif elegant com el logo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
@@ -20,15 +20,20 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         display: ['Outfit', 'sans-serif'],
+                        serifBrand: ['Cinzel', 'serif'],
                     },
                     colors: {
-                        brand: {
-                            50: '#fdf4ff',
-                            100: '#fae8ff',
-                            500: '#d946ef',
-                            600: '#c026d3',
-                            700: '#a21caf',
-                            900: '#701a75',
+                        navy: {
+                            800: '#1D273B',
+                            900: '#141B29',
+                            950: '#0D121C',
+                        },
+                        gold: {
+                            300: '#F0D78C',
+                            400: '#E5C158',
+                            500: '#D4AF37',
+                            600: '#B59226',
+                            700: '#8F711A',
                         }
                     }
                 }
@@ -71,8 +76,8 @@
 
         /* Animacions personalitzades */
         @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 20px rgba(217, 70, 239, 0.4); }
-            50% { box-shadow: 0 0 40px rgba(217, 70, 239, 0.8); }
+            0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.35); }
+            50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.7); }
         }
         .glow-effect {
             animation: pulse-glow 2s infinite;
@@ -103,55 +108,116 @@
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-fuchsia-500 selection:text-white">
+<body class="bg-navy-950 text-slate-100 min-h-screen flex flex-col selection:bg-gold-500 selection:text-navy-950">
 
     <!-- Notificació / Toast personalitzat (Substitueix alert()) -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Modal de Celebració (Línia / Bingo) -->
-    <div id="celebration-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
-        <div class="bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 border-2 border-fuchsia-500 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl animate-pop">
-            <div id="celebration-icon" class="text-6xl mb-4">🎉</div>
-            <h2 id="celebration-title" class="font-display text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-fuchsia-400 to-cyan-400 mb-2">
-                BINGO!
-            </h2>
-            <p id="celebration-subtitle" class="text-slate-300 text-lg mb-6">
-                Comprova el cartró guanyador amb les cançons que ja han sortit!
-            </p>
-            <button onclick="closeCelebration()" class="w-full py-3.5 px-6 bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-lg transition transform active:scale-95">
-                Continuar la Festa
-            </button>
+    <!-- Modal de Celebració i Comprovació (Línia / Bingo) -->
+    <div id="celebration-modal" class="fixed inset-0 z-50 bg-navy-950/90 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 border-2 border-gold-500 rounded-3xl p-6 sm:p-8 max-w-2xl w-full text-center shadow-2xl animate-pop max-h-[90vh] flex flex-col">
+            <div class="shrink-0">
+                <div id="celebration-icon" class="text-5xl mb-2">🎉</div>
+                <h2 id="celebration-title" class="font-serifBrand text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 mb-1">
+                    BINGO!
+                </h2>
+                <p id="celebration-subtitle" class="text-slate-300 text-sm sm:text-base mb-4">
+                    Comprova el cartró guanyador amb les cançons que ja han sortit!
+                </p>
+            </div>
+
+            <!-- Botó per desplegar/veure la llista de comprovació -->
+            <div class="shrink-0 mb-3">
+                <button onclick="toggleVerificationList()" id="btn-show-verification" class="w-full py-3 px-4 bg-navy-950 hover:bg-navy-800 border border-gold-500/40 text-gold-300 font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-inner">
+                    <i class="fa-solid fa-list-check text-gold-400"></i>
+                    <span id="btn-verification-text">Comprovació: Veure només les cançons que han sortit (0)</span>
+                </button>
+            </div>
+
+            <!-- Llista filtrada de cançons que ja han sortit -->
+            <div id="verification-panel" class="hidden flex-1 overflow-hidden flex flex-col bg-navy-950/90 border border-gold-500/25 rounded-2xl p-4 mb-4 text-left">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-navy-800 shrink-0">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="text" id="verification-search" oninput="renderVerificationSongs()" placeholder="Cerca ràpida d'una cançó del cartró..." class="w-full bg-navy-900 border border-navy-800 focus:border-gold-500 rounded-xl pl-8 pr-3 py-2 text-xs text-white outline-none">
+                    </div>
+                    <button onclick="toggleVerificationSort()" id="btn-verification-sort" class="px-3 py-2 bg-navy-900 hover:bg-navy-800 border border-navy-800 rounded-xl text-xs font-semibold text-gold-300 transition shrink-0">
+                        <i class="fa-solid fa-arrow-down-a-z mr-1"></i> Ordre: Alfabètic
+                    </button>
+                </div>
+
+                <div id="verification-songs-list" class="overflow-y-auto space-y-1.5 pr-1 max-h-60">
+                    <!-- Es genera dinàmicament -->
+                </div>
+            </div>
+
+            <div class="shrink-0">
+                <button onclick="closeCelebration()" class="w-full py-3.5 px-6 bg-gradient-to-r from-gold-600 via-gold-500 to-gold-400 hover:from-gold-500 hover:to-gold-300 text-navy-950 font-extrabold rounded-xl shadow-lg transition transform active:scale-95">
+                    Continuar la Festa
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- Capçalera -->
-    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-fuchsia-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-fuchsia-500/20">
-                    <i class="fa-solid fa-music text-white text-xl"></i>
+    <!-- Capçalera amb Identitat Visual CFR - Mentor 4.0 -->
+    <header class="bg-navy-900/95 backdrop-blur-md border-b border-gold-500/25 sticky top-0 z-40 shadow-lg shadow-black/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <!-- Logotip Monograma CFR en SVG d'alta precisió -->
+                <div class="w-14 h-14 rounded-2xl bg-navy-950 border border-gold-500/40 flex items-center justify-center p-1.5 shadow-inner shrink-0">
+                    <svg viewBox="0 0 140 105" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo CFR">
+                        <defs>
+                            <linearGradient id="cfrGold" x1="0" y1="0" x2="140" y2="105" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#F0D78C"/>
+                                <stop offset="50%" stop-color="#D4AF37"/>
+                                <stop offset="100%" stop-color="#AA8420"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Monograma geomètric doble línia CFR -->
+                        <g stroke="url(#cfrGold)" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+                            <!-- C exterior i interior -->
+                            <path d="M54 24 C30 24, 18 37, 18 52.5 C18 68, 30 81, 54 81 L54 62 L72 62"/>
+                            <path d="M54 32 C35 32, 26 41, 26 52.5 C26 64, 35 73, 54 73 L54 54 L67 54"/>
+                            <!-- F central -->
+                            <path d="M54 24 L84 24 L84 32 L62 32 L62 46 L79 46"/>
+                            <!-- R dreta -->
+                            <path d="M90 24 L105 24 C118 24, 125 32, 125 42 C125 51, 118 58, 106 59 L126 81 L115 81 L96 59 L90 59 L90 81"/>
+                            <path d="M90 32 L104 32 C112 32, 117 36, 117 42 C117 48, 112 52, 104 52 L90 52"/>
+                        </g>
+                    </svg>
                 </div>
                 <div>
-                    <h1 class="font-display text-2xl font-black tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
-                        BINGO MUSICAL
-                    </h1>
-                    <p class="text-xs text-slate-400 font-medium">Crea, imprimeix i juga amb la teva música</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-serifBrand text-lg sm:text-xl font-bold tracking-wider text-gold-400">
+                            CARLES FERNANDEZ RIVERO
+                        </h1>
+                        <span class="px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase bg-gold-500/15 text-gold-300 border border-gold-500/30 rounded-md">
+                            MENTOR 4.0
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 font-medium tracking-wide mt-0.5">
+                        BINGO MUSICAL INTERACTIU &bull; Edició Exclusiva
+                    </p>
                 </div>
             </div>
 
             <!-- Navegació per pestanyes -->
-            <nav class="flex bg-slate-950 p-1.5 rounded-2xl border border-slate-800 w-full sm:w-auto">
-                <button onclick="switchTab('setup')" id="tab-setup" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-fuchsia-600 text-white shadow-md">
+            <nav class="flex bg-navy-950 p-1.5 rounded-2xl border border-gold-500/20 w-full lg:w-auto">
+                <button onclick="switchTab('setup')" id="tab-setup" class="flex-1 lg:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-gold-600 to-gold-500 text-navy-950 shadow-md">
                     <i class="fa-solid fa-list-ul"></i>
                     <span>1. Llista</span>
                 </button>
-                <button onclick="switchTab('cards')" id="tab-cards" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2">
+                <button onclick="switchTab('cards')" id="tab-cards" class="flex-1 lg:flex-none px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-gold-300 transition-all flex items-center justify-center gap-2">
                     <i class="fa-solid fa-table-cells"></i>
                     <span>2. Cartrons</span>
                 </button>
-                <button onclick="switchTab('play')" id="tab-play" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2">
+                <button onclick="switchTab('play')" id="tab-play" class="flex-1 lg:flex-none px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-gold-300 transition-all flex items-center justify-center gap-2">
                     <i class="fa-solid fa-play"></i>
                     <span>3. Jugar</span>
+                </button>
+                <button onclick="switchTab('public')" id="tab-public" class="flex-1 lg:flex-none px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-gold-300 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-tv"></i>
+                    <span>4. Pantalla Públic</span>
                 </button>
             </nav>
         </div>
@@ -167,36 +233,36 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
                 <!-- Columna Esquerra: Introducció de cançons -->
-                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+                <div class="lg:col-span-7 bg-navy-900 border border-gold-500/20 rounded-3xl p-6 shadow-xl">
                     <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-display text-xl font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-pen-to-square text-fuchsia-500"></i>
+                        <h2 class="font-display text-xl font-bold flex items-center gap-2 text-white">
+                            <i class="fa-solid fa-pen-to-square text-gold-400"></i>
                             Introdueix les cançons
                         </h2>
-                        <span id="song-count-badge" class="px-3 py-1 bg-fuchsia-500/10 text-fuchsia-400 border border-fuchsia-500/20 rounded-full text-xs font-bold">
+                        <span id="song-count-badge" class="px-3 py-1 bg-gold-500/15 text-gold-300 border border-gold-500/30 rounded-full text-xs font-bold">
                             0 cançons
                         </span>
                     </div>
                     
                     <p class="text-sm text-slate-400 mb-4">
-                        Escriu o enganxa una cançó per línia (ex: <span class="text-slate-300 font-medium">Artista - Títol</span>). Recomanem un mínim de <strong class="text-white">15 a 30 cançons</strong> perquè els cartrons siguin variats.
+                        Escriu o enganxa una cançó per línia (ex: <span class="text-slate-200 font-medium">Artista - Títol</span>). Recomanem un mínim de <strong class="text-gold-300">15 a 30 cançons</strong> perquè els cartrons siguin variats.
                     </p>
 
                     <textarea id="songs-textarea" rows="12" 
-                        class="w-full bg-slate-950 border border-slate-800 focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/20 rounded-2xl p-4 text-slate-200 text-sm leading-relaxed transition outline-none resize-y"
+                        class="w-full bg-navy-950 border border-navy-800 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 rounded-2xl p-4 text-slate-200 text-sm leading-relaxed transition outline-none resize-y"
                         placeholder="Exemple:&#10;Oques Grasses - In the night&#10;The Tyets - Coti x Coti&#10;Queen - Bohemian Rhapsody&#10;ABBA - Dancing Queen&#10;Rosalía - Despechá..."></textarea>
 
                     <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
                         <div class="flex gap-2">
-                            <button onclick="clearSongs()" class="px-4 py-2.5 bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 rounded-xl text-sm font-medium transition flex items-center gap-2">
+                            <button onclick="clearSongs()" class="px-4 py-2.5 bg-navy-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 rounded-xl text-sm font-medium transition flex items-center gap-2">
                                 <i class="fa-solid fa-trash-can"></i> Netejar
                             </button>
-                            <button onclick="removeDuplicates()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-sm font-medium transition flex items-center gap-2">
+                            <button onclick="removeDuplicates()" class="px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-slate-300 rounded-xl text-sm font-medium transition flex items-center gap-2">
                                 <i class="fa-solid fa-filter"></i> Treure repetides
                             </button>
                         </div>
                         
-                        <button onclick="saveAndProceed()" class="px-6 py-2.5 bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-lg shadow-fuchsia-600/20 transition flex items-center gap-2 ml-auto">
+                        <button onclick="saveAndProceed()" class="px-6 py-2.5 bg-gradient-to-r from-gold-600 via-gold-500 to-gold-400 hover:from-gold-500 hover:to-gold-300 text-navy-950 font-extrabold rounded-xl shadow-lg shadow-gold-600/20 transition flex items-center gap-2 ml-auto">
                             <span>Guardar i Crear Cartrons</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </button>
@@ -206,13 +272,13 @@
                 <!-- Columna Dreta: Llistes predefinides i Configuració -->
                 <div class="lg:col-span-5 space-y-6">
                     <!-- Generador Màgic per Estil o Dècada (100% compatible amb GitHub) -->
-                    <div class="bg-gradient-to-br from-fuchsia-950/60 via-slate-900 to-cyan-950/40 border border-fuchsia-500/30 rounded-3xl p-6 shadow-xl">
+                    <div class="bg-gradient-to-br from-navy-800/90 via-navy-900 to-navy-950 border border-gold-500/35 rounded-3xl p-6 shadow-xl">
                         <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <h3 class="font-display text-lg font-bold flex items-center gap-2 text-white">
-                                <i class="fa-solid fa-sparkles text-fuchsia-400"></i>
+                            <h3 class="font-display text-lg font-bold flex items-center gap-2 text-gold-300">
+                                <i class="fa-solid fa-sparkles text-gold-400"></i>
                                 Generador de Llistes
                             </h3>
-                            <button onclick="toggleApiKeyPanel()" id="btn-toggle-key" class="text-amber-300 hover:text-amber-200 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition flex items-center gap-1.5 shrink-0">
+                            <button onclick="toggleApiKeyPanel()" id="btn-toggle-key" class="text-gold-300 hover:text-gold-200 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 transition flex items-center gap-1.5 shrink-0">
                                 <i class="fa-solid fa-key"></i>
                                 <span>Clau IA</span>
                             </button>
@@ -222,14 +288,14 @@
                         </p>
 
                         <!-- Panell per posar clau API pròpia a GitHub -->
-                        <div id="api-key-panel" class="hidden mb-3 p-3.5 rounded-2xl bg-slate-950 border border-amber-500/40 space-y-2 shadow-lg">
+                        <div id="api-key-panel" class="hidden mb-3 p-3.5 rounded-2xl bg-navy-950 border border-gold-500/40 space-y-2 shadow-lg">
                             <div class="flex items-center justify-between">
-                                <label class="block text-xs font-bold text-amber-300">Clau API de Google Gemini (Opcional)</label>
-                                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:underline">Aconseguir clau gratis ↗</a>
+                                <label class="block text-xs font-bold text-gold-300">Clau API de Google Gemini (Opcional)</label>
+                                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-gold-400 hover:underline">Aconseguir clau gratis ↗</a>
                             </div>
                             <div class="flex gap-2">
-                                <input type="password" id="custom-gemini-key" placeholder="Enganxa la teva clau AIzaSy..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                                <button onclick="saveCustomApiKey()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold rounded-xl transition">Guardar</button>
+                                <input type="password" id="custom-gemini-key" placeholder="Enganxa la teva clau AIzaSy..." class="flex-1 bg-navy-900 border border-navy-800 focus:border-gold-400 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <button onclick="saveCustomApiKey()" class="px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold rounded-xl transition">Guardar</button>
                             </div>
                         </div>
 
@@ -238,9 +304,9 @@
                                 <input type="text" id="ai-style-input" 
                                     onkeydown="if(event.key === 'Enter') generateAIPlaylist()"
                                     placeholder="Ex: Rock dels 80, Pop 2000s, Rumba..." 
-                                    class="flex-1 bg-slate-950 border border-slate-700 focus:border-fuchsia-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none">
+                                    class="flex-1 bg-navy-950 border border-navy-800 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none">
                                 <button id="ai-generate-btn" onclick="generateAIPlaylist()" 
-                                    class="px-4 py-2.5 bg-gradient-to-r from-fuchsia-600 to-cyan-600 hover:from-fuchsia-500 hover:to-cyan-500 text-white font-bold rounded-xl text-sm shadow-lg transition flex items-center gap-2 shrink-0">
+                                    class="px-4 py-2.5 bg-gradient-to-r from-gold-600 to-gold-400 hover:from-gold-500 hover:to-gold-300 text-navy-950 font-extrabold rounded-xl text-sm shadow-lg transition flex items-center gap-2 shrink-0">
                                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                                     <span>Crear</span>
                                 </button>
@@ -248,76 +314,76 @@
 
                             <!-- Etiquetes ràpides suggerides -->
                             <div class="flex flex-wrap gap-1.5 pt-1">
-                                <button onclick="quickAIPrompt('Pop 90s')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-fuchsia-600/20 text-slate-300 hover:text-fuchsia-300 border border-slate-800 transition">📼 Pop 90s</button>
-                                <button onclick="quickAIPrompt('Rock Catala')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-fuchsia-600/20 text-slate-300 hover:text-fuchsia-300 border border-slate-800 transition">🎸 Rock Català</button>
-                                <button onclick="quickAIPrompt('Disco 70s 80s')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-fuchsia-600/20 text-slate-300 hover:text-fuchsia-300 border border-slate-800 transition">🪩 Disco 70s/80s</button>
-                                <button onclick="quickAIPrompt('Pop Español 2000')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-fuchsia-600/20 text-slate-300 hover:text-fuchsia-300 border border-slate-800 transition">🇪🇸 Pop 2000s</button>
-                                <button onclick="quickAIPrompt('Disney Soundtrack')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-fuchsia-600/20 text-slate-300 hover:text-fuchsia-300 border border-slate-800 transition">🎬 Bandes Sonores</button>
+                                <button onclick="quickAIPrompt('Pop 90s')" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-950/90 hover:bg-gold-500/20 text-slate-300 hover:text-gold-300 border border-navy-800 hover:border-gold-500/30 transition">📼 Pop 90s</button>
+                                <button onclick="quickAIPrompt('Rock Catala')" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-950/90 hover:bg-gold-500/20 text-slate-300 hover:text-gold-300 border border-navy-800 hover:border-gold-500/30 transition">🎸 Rock Català</button>
+                                <button onclick="quickAIPrompt('Disco 70s 80s')" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-950/90 hover:bg-gold-500/20 text-slate-300 hover:text-gold-300 border border-navy-800 hover:border-gold-500/30 transition">🪩 Disco 70s/80s</button>
+                                <button onclick="quickAIPrompt('Pop Español 2000')" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-950/90 hover:bg-gold-500/20 text-slate-300 hover:text-gold-300 border border-navy-800 hover:border-gold-500/30 transition">🇪🇸 Pop 2000s</button>
+                                <button onclick="quickAIPrompt('Disney Soundtrack')" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-950/90 hover:bg-gold-500/20 text-slate-300 hover:text-gold-300 border border-navy-800 hover:border-gold-500/30 transition">🎬 Bandes Sonores</button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Llistes d'exemple -->
-                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
-                        <h3 class="font-display text-lg font-bold mb-2 flex items-center gap-2">
-                            <i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i>
+                    <div class="bg-navy-900 border border-gold-500/20 rounded-3xl p-6 shadow-xl">
+                        <h3 class="font-display text-lg font-bold mb-2 flex items-center gap-2 text-white">
+                            <i class="fa-solid fa-wand-magic-sparkles text-gold-400"></i>
                             Llistes Ràpides d'Exemple
                         </h3>
                         <p class="text-xs text-slate-400 mb-4">No tens llista preparada? Carrega una d'aquestes seleccions per començar a jugar al moment:</p>
                         
                         <div class="space-y-2.5">
-                            <button onclick="loadPreset('festa_catalana')" class="w-full text-left p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/50 transition flex items-center justify-between group">
+                            <button onclick="loadPreset('festa_catalana')" class="w-full text-left p-3.5 rounded-2xl bg-navy-950 hover:bg-navy-800 border border-navy-800 hover:border-gold-500/50 transition flex items-center justify-between group">
                                 <div>
-                                    <div class="font-bold text-sm text-slate-200 group-hover:text-cyan-400 transition">🎉 Èxits Festa Major & Català</div>
+                                    <div class="font-bold text-sm text-slate-200 group-hover:text-gold-300 transition">🎉 Èxits Festa Major & Català</div>
                                     <div class="text-xs text-slate-500">The Tyets, Oques Grasses, Txarango, Catarres... (25 cançons)</div>
                                 </div>
-                                <i class="fa-solid fa-plus text-slate-600 group-hover:text-cyan-400"></i>
+                                <i class="fa-solid fa-plus text-slate-600 group-hover:text-gold-400"></i>
                             </button>
 
-                            <button onclick="loadPreset('classics_80_90')" class="w-full text-left p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-fuchsia-500/50 transition flex items-center justify-between group">
+                            <button onclick="loadPreset('classics_80_90')" class="w-full text-left p-3.5 rounded-2xl bg-navy-950 hover:bg-navy-800 border border-navy-800 hover:border-gold-500/50 transition flex items-center justify-between group">
                                 <div>
-                                    <div class="font-bold text-sm text-slate-200 group-hover:text-fuchsia-400 transition">🕺 Clàssics Internacionals 80s & 90s</div>
+                                    <div class="font-bold text-sm text-slate-200 group-hover:text-gold-300 transition">🕺 Clàssics Internacionals 80s & 90s</div>
                                     <div class="text-xs text-slate-500">Queen, ABBA, Madonna, Michael Jackson... (25 cançons)</div>
                                 </div>
-                                <i class="fa-solid fa-plus text-slate-600 group-hover:text-fuchsia-400"></i>
+                                <i class="fa-solid fa-plus text-slate-600 group-hover:text-gold-400"></i>
                             </button>
 
-                            <button onclick="loadPreset('pop_90s')" class="w-full text-left p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-500/50 transition flex items-center justify-between group">
+                            <button onclick="loadPreset('pop_90s')" class="w-full text-left p-3.5 rounded-2xl bg-navy-950 hover:bg-navy-800 border border-navy-800 hover:border-gold-500/50 transition flex items-center justify-between group">
                                 <div>
-                                    <div class="font-bold text-sm text-slate-200 group-hover:text-emerald-400 transition">📼 Pop dels 90 (Nostàlgia Pura)</div>
+                                    <div class="font-bold text-sm text-slate-200 group-hover:text-gold-300 transition">📼 Pop dels 90 (Nostàlgia Pura)</div>
                                     <div class="text-xs text-slate-500">Spice Girls, Backstreet Boys, Britney, Oasis, TLC... (25 cançons)</div>
                                 </div>
-                                <i class="fa-solid fa-plus text-slate-600 group-hover:text-emerald-400"></i>
+                                <i class="fa-solid fa-plus text-slate-600 group-hover:text-gold-400"></i>
                             </button>
 
-                            <button onclick="loadPreset('reggaeton_pop')" class="w-full text-left p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/50 transition flex items-center justify-between group">
+                            <button onclick="loadPreset('reggaeton_pop')" class="w-full text-left p-3.5 rounded-2xl bg-navy-950 hover:bg-navy-800 border border-navy-800 hover:border-gold-500/50 transition flex items-center justify-between group">
                                 <div>
-                                    <div class="font-bold text-sm text-slate-200 group-hover:text-amber-400 transition">🔥 Hits Actuals & Llatí</div>
+                                    <div class="font-bold text-sm text-slate-200 group-hover:text-gold-300 transition">🔥 Hits Actuals & Llatí</div>
                                     <div class="text-xs text-slate-500">Rosalía, Shakira, Bad Bunny, Quevedo... (25 cançons)</div>
                                 </div>
-                                <i class="fa-solid fa-plus text-slate-600 group-hover:text-amber-400"></i>
+                                <i class="fa-solid fa-plus text-slate-600 group-hover:text-gold-400"></i>
                             </button>
                         </div>
                     </div>
 
                     <!-- Consells d'ús -->
-                    <div class="bg-gradient-to-br from-slate-900 to-slate-900/50 border border-slate-800 rounded-3xl p-6">
-                        <h3 class="font-display text-base font-bold mb-3 text-slate-200 flex items-center gap-2">
-                            <i class="fa-solid fa-circle-info text-amber-400"></i>
+                    <div class="bg-gradient-to-br from-navy-900 to-navy-950 border border-gold-500/20 rounded-3xl p-6">
+                        <h3 class="font-display text-base font-bold mb-3 text-gold-300 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-gold-400"></i>
                             Com funciona el Bingo Musical?
                         </h3>
                         <ul class="space-y-2.5 text-xs text-slate-400">
                             <li class="flex items-start gap-2">
-                                <span class="bg-slate-800 text-slate-200 font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">1</span>
-                                <span>Posa la llista de cançons que faràs sonar (a Spotify, YouTube, etc.).</span>
+                                <span class="bg-gold-500/20 text-gold-300 border border-gold-500/30 font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <span>Posa la llista de cançons que faràs sonar o crea-la amb el generador.</span>
                             </li>
                             <li class="flex items-start gap-2">
-                                <span class="bg-slate-800 text-slate-200 font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">2</span>
-                                <span>Genera cartrons diferents per als jugadors. Pots imprimir-los o jugar-hi des del mòbil.</span>
+                                <span class="bg-gold-500/20 text-gold-300 border border-gold-500/30 font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <span>Genera cartrons diferents amb el segell CFR per als jugadors o imprimeix-los.</span>
                             </li>
                             <li class="flex items-start gap-2">
-                                <span class="bg-slate-800 text-slate-200 font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">3</span>
-                                <span>A la pestanya <strong>Jugar</strong>, ves traient cançons a l'atzar, fes-les sonar i marca-les al tauler!</span>
+                                <span class="bg-gold-500/20 text-gold-300 border border-gold-500/30 font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <span>Projecta la <strong>Pantalla Públic</strong> perquè els jugadors endevinin la cançó d'oïda!</span>
                             </li>
                         </ul>
                     </div>
@@ -330,33 +396,33 @@
         <!-- ========================================== -->
         <section id="view-cards" class="hidden space-y-6">
             <!-- Barra d'eines de cartrons -->
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 no-print">
+            <div class="bg-navy-900 border border-gold-500/20 rounded-3xl p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 no-print">
                 <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
                     <div>
                         <label class="block text-xs text-slate-400 font-semibold mb-1">Quantitat de cartrons</label>
                         <input type="number" id="num-cards-input" value="6" min="1" max="50" 
-                            class="w-28 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold text-center focus:border-fuchsia-500 outline-none">
+                            class="w-28 bg-navy-950 border border-navy-800 rounded-xl px-3 py-2 text-white font-bold text-center focus:border-gold-500 outline-none">
                     </div>
                     
                     <div>
                         <label class="block text-xs text-slate-400 font-semibold mb-1">Mida del cartró</label>
-                        <select id="card-size-select" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium focus:border-fuchsia-500 outline-none">
+                        <select id="card-size-select" class="bg-navy-950 border border-navy-800 rounded-xl px-3 py-2 text-white font-medium focus:border-gold-500 outline-none">
                             <option value="3x3">3 x 3 (9 cançons - Ràpid)</option>
                             <option value="4x3" selected>4 x 3 (12 cançons - Estàndard)</option>
                             <option value="4x4">4 x 4 (16 cançons - Llarg)</option>
                         </select>
                     </div>
 
-                    <button onclick="generateBingoCards()" class="mt-5 px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl shadow-lg shadow-cyan-600/20 transition flex items-center gap-2">
+                    <button onclick="generateBingoCards()" class="mt-5 px-5 py-2.5 bg-navy-800 hover:bg-navy-700 text-gold-300 border border-gold-500/30 font-bold rounded-xl shadow-lg transition flex items-center gap-2">
                         <i class="fa-solid fa-arrows-rotate"></i> Generar
                     </button>
                 </div>
 
                 <div class="flex items-center gap-3 w-full md:w-auto justify-end">
-                    <button onclick="printCards()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl transition flex items-center gap-2">
-                        <i class="fa-solid fa-print"></i> Imprimir Cartrons
+                    <button onclick="printCards()" class="px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white font-semibold rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-print text-gold-400"></i> Imprimir Cartrons
                     </button>
-                    <button onclick="switchTab('play')" class="px-5 py-2.5 bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-lg transition flex items-center gap-2">
+                    <button onclick="switchTab('play')" class="px-5 py-2.5 bg-gradient-to-r from-gold-600 via-gold-500 to-gold-400 hover:from-gold-500 hover:to-gold-300 text-navy-950 font-extrabold rounded-xl shadow-lg transition flex items-center gap-2">
                         <span>Anar a Jugar</span>
                         <i class="fa-solid fa-play"></i>
                     </button>
@@ -378,26 +444,26 @@
                 <!-- Panell Esquerre: Bombo i Cançó Actual (5 columnes) -->
                 <div class="lg:col-span-5 space-y-6">
                     <!-- Targeta de la Cançó Actual -->
-                    <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-slate-800 rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
+                    <div class="bg-gradient-to-b from-navy-900 to-navy-950 border-2 border-gold-500/30 rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
                         <!-- Decoració de fons -->
-                        <div class="absolute -top-24 -right-24 w-48 h-48 bg-fuchsia-600/10 rounded-full blur-3xl pointer-events-none"></div>
-                        <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-cyan-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute -top-24 -right-24 w-48 h-48 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-gold-400/5 rounded-full blur-3xl pointer-events-none"></div>
 
                         <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-6">
-                            <span>Bombo Musical</span>
-                            <span id="remaining-counter" class="bg-slate-800 px-3 py-1 rounded-full text-cyan-400">Queden: 0</span>
+                            <span class="text-gold-400">Bombo Musical</span>
+                            <span id="remaining-counter" class="bg-navy-800 border border-gold-500/20 px-3 py-1 rounded-full text-gold-300">Queden: 0</span>
                         </div>
 
                         <!-- Disc Giratori / Visualitzador -->
-                        <div id="vinyl-disc" class="w-28 h-28 mx-auto mb-6 rounded-full bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-900 border-4 border-slate-700 flex items-center justify-center shadow-inner relative transition-transform duration-700">
-                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-fuchsia-500 to-cyan-500 flex items-center justify-center">
-                                <div class="w-3 h-3 rounded-full bg-slate-950"></div>
+                        <div id="vinyl-disc" class="w-28 h-28 mx-auto mb-6 rounded-full bg-gradient-to-tr from-navy-950 via-navy-800 to-navy-950 border-4 border-gold-500/40 flex items-center justify-center shadow-inner relative transition-transform duration-700">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-gold-600 to-gold-400 flex items-center justify-center">
+                                <div class="w-3 h-3 rounded-full bg-navy-950"></div>
                             </div>
                         </div>
 
                         <!-- Nom de la cançó actual -->
                         <div class="min-h-[110px] flex flex-col items-center justify-center mb-6 px-2">
-                            <span id="current-song-label" class="text-xs font-bold uppercase tracking-widest text-fuchsia-400 mb-2">
+                            <span id="current-song-label" class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-2">
                                 Preparats per començar
                             </span>
                             <h2 id="current-song-title" class="font-display text-2xl sm:text-3xl font-black text-white leading-tight">
@@ -406,28 +472,33 @@
                         </div>
 
                         <!-- Botó principal per treure cançó -->
-                        <button id="draw-btn" onclick="drawNextSong()" class="w-full py-4 px-6 bg-gradient-to-r from-fuchsia-600 via-purple-600 to-cyan-600 hover:from-fuchsia-500 hover:to-cyan-500 text-white font-display text-xl font-extrabold rounded-2xl shadow-xl shadow-fuchsia-600/20 transition transform active:scale-95 flex items-center justify-center gap-3 glow-effect">
-                            <i class="fa-solid fa-shuffle"></i>
-                            <span>TREURE CANÇÓ</span>
-                        </button>
+                        <div class="flex gap-2">
+                            <button id="draw-btn" onclick="drawNextSong()" class="flex-1 py-4 px-5 bg-gradient-to-r from-gold-600 via-gold-500 to-gold-400 hover:from-gold-500 hover:to-gold-300 text-navy-950 font-display text-lg sm:text-xl font-black rounded-2xl shadow-xl shadow-gold-600/20 transition transform active:scale-95 flex items-center justify-center gap-2.5 glow-effect">
+                                <i class="fa-solid fa-shuffle"></i>
+                                <span>TREURE CANÇÓ</span>
+                            </button>
+                            <button id="btn-pause-play-main" onclick="toggleAudioPlayback()" title="Pausar o reprendre la música" class="px-4 py-4 bg-navy-800 hover:bg-navy-700 text-gold-300 border border-gold-500/30 rounded-2xl shadow-lg transition transform active:scale-95 flex items-center justify-center">
+                                <i class="fa-solid fa-pause text-xl"></i>
+                            </button>
+                        </div>
 
                         <!-- Control d'Auto-reproducció i Reproductor Integrat -->
-                        <div class="mt-5 pt-4 border-t border-slate-800/80 space-y-3">
+                        <div class="mt-5 pt-4 border-t border-navy-800 space-y-3">
                             <div class="flex items-center justify-between px-1">
                                 <label for="auto-play-toggle" class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-300 select-none">
-                                    <input type="checkbox" id="auto-play-toggle" checked class="w-4 h-4 accent-fuchsia-600 rounded cursor-pointer">
+                                    <input type="checkbox" id="auto-play-toggle" checked class="w-4 h-4 accent-gold-500 rounded cursor-pointer">
                                     <span>Auto-reproduir fragment musical</span>
                                 </label>
                                 <span id="player-status" class="text-[11px] font-medium text-slate-500">En espera</span>
                             </div>
 
-                            <!-- Reproductor d'Àudio Oficial (sense bloquejos d'iframe ni Error 153) -->
-                            <div id="audio-player-wrapper" class="hidden rounded-2xl p-3 border border-slate-700/80 bg-slate-900/90 shadow-inner space-y-2">
+                            <!-- Reproductor d'Àudio Oficial -->
+                            <div id="audio-player-wrapper" class="hidden rounded-2xl p-3 border border-gold-500/25 bg-navy-900/90 shadow-inner space-y-2">
                                 <div class="flex items-center gap-3 text-left">
-                                    <img id="track-artwork" src="" alt="Caràtula" class="w-12 h-12 rounded-xl object-cover bg-slate-800 shrink-0 shadow">
+                                    <img id="track-artwork" src="" alt="Caràtula" class="w-12 h-12 rounded-xl object-cover bg-navy-800 shrink-0 shadow">
                                     <div class="min-w-0 flex-1">
                                         <div id="track-name" class="text-xs font-bold text-white truncate">Carregant...</div>
-                                        <div id="track-artist" class="text-[11px] text-slate-400 truncate">Buscant pista...</div>
+                                        <div id="track-artist" class="text-[11px] text-gold-300/80 truncate">Buscant pista...</div>
                                     </div>
                                 </div>
                                 <audio id="music-audio-player" controls class="w-full h-8 rounded-lg outline-none"></audio>
@@ -446,35 +517,35 @@
                     </div>
 
                     <!-- Botons de Celebració i Control -->
-                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-3">
-                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Premis i Controls</div>
+                    <div class="bg-navy-900 border border-gold-500/20 rounded-3xl p-5 shadow-xl space-y-3">
+                        <div class="text-xs font-bold text-gold-400 uppercase tracking-wider mb-2">Premis i Controls</div>
                         <div class="grid grid-cols-2 gap-3">
-                            <button onclick="triggerCelebration('linea')" class="py-3 px-4 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-2xl font-display font-bold text-base transition flex items-center justify-center gap-2">
+                            <button onclick="triggerCelebration('linea')" class="py-3 px-4 bg-gold-500/10 hover:bg-gold-500/20 text-gold-300 border border-gold-500/35 rounded-2xl font-display font-bold text-base transition flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-lines-leaning"></i> LÍNIA!
                             </button>
-                            <button onclick="triggerCelebration('bingo')" class="py-3 px-4 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-400 border border-fuchsia-500/30 rounded-2xl font-display font-bold text-base transition flex items-center justify-center gap-2">
+                            <button onclick="triggerCelebration('bingo')" class="py-3 px-4 bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-navy-950 rounded-2xl font-display font-extrabold text-base transition flex items-center justify-center gap-2 shadow-md">
                                 <i class="fa-solid fa-trophy"></i> BINGO!
                             </button>
                         </div>
-                        <button onclick="resetGame()" class="w-full py-2.5 px-4 bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 mt-2">
+                        <button onclick="resetGame()" class="w-full py-2.5 px-4 bg-navy-950 hover:bg-navy-800 text-slate-400 hover:text-gold-300 border border-navy-800 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 mt-2">
                             <i class="fa-solid fa-rotate-left"></i> Reiniciar partida actual
                         </button>
                     </div>
                 </div>
 
                 <!-- Panell Dret: Tauler de Comprovació (7 columnes) -->
-                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-800">
+                <div class="lg:col-span-7 bg-navy-900 border border-gold-500/20 rounded-3xl p-6 shadow-xl flex flex-col">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-4 border-b border-navy-800">
                         <div>
                             <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-clipboard-check text-cyan-400"></i>
+                                <i class="fa-solid fa-clipboard-check text-gold-400"></i>
                                 Tauler de Comprovació
                             </h3>
-                            <p class="text-xs text-slate-400">Les cançons marcades en color ja han sortit. També pots clicar-les manualment.</p>
+                            <p class="text-xs text-slate-400">Les cançons marcades en daurat ja han sortit. També pots clicar-les manualment.</p>
                         </div>
                         <div class="flex items-center gap-2 text-xs font-bold">
-                            <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-300">
-                                Han sortit: <span id="drawn-count" class="text-fuchsia-400">0</span> / <span id="total-count">0</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-navy-950 border border-gold-500/25 text-slate-300">
+                                Han sortit: <span id="drawn-count" class="text-gold-400">0</span> / <span id="total-count">0</span>
                             </span>
                         </div>
                     </div>
@@ -488,11 +559,92 @@
             </div>
         </section>
 
+        <!-- ========================================== -->
+        <!-- SECCIÓ 4: PANTALLA PÚBLIC (PROJECCIÓ)      -->
+        <!-- ========================================== -->
+        <section id="view-public" class="hidden">
+            <div class="bg-gradient-to-br from-navy-900 via-navy-950 to-navy-900 border-2 border-gold-500/35 rounded-3xl p-6 sm:p-12 text-center shadow-2xl relative overflow-hidden min-h-[72vh] flex flex-col justify-between">
+                <!-- Decoració ambiental -->
+                <div class="absolute -top-32 -left-32 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-gold-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Barra superior de la projecció amb Marca CFR -->
+                <div class="flex flex-wrap items-center justify-between gap-4 relative z-10">
+                    <div class="flex items-center gap-3 bg-navy-950/90 border border-gold-500/30 px-4 py-2 rounded-2xl">
+                        <span class="font-serifBrand font-extrabold text-sm tracking-widest text-gold-400">CFR</span>
+                        <span class="text-gold-500/40">|</span>
+                        <span class="font-display font-bold text-xs sm:text-sm tracking-wider uppercase text-slate-200">BINGO MUSICAL EN DIRECTE</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span id="public-counter" class="bg-navy-950/90 border border-gold-500/30 px-4 py-2 rounded-2xl text-sm font-bold text-gold-300">
+                            Cançons jugades: 0 / 0
+                        </span>
+                        <button onclick="toggleFullscreenPublic()" title="Pantalla completa" class="p-2.5 bg-navy-900 hover:bg-navy-800 border border-gold-500/30 rounded-xl text-gold-300 hover:text-gold-200 transition">
+                            <i class="fa-solid fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Zona Central Misteriosa / Revelada -->
+                <div class="my-auto py-8 relative z-10 flex flex-col items-center justify-center">
+                    <!-- Vinil gegant animat -->
+                    <div id="public-vinyl" class="w-40 h-40 sm:w-52 sm:h-52 mx-auto mb-8 rounded-full bg-gradient-to-tr from-navy-950 via-navy-800 to-navy-950 border-8 border-gold-500/40 flex items-center justify-center shadow-2xl relative transition-transform duration-1000">
+                        <div class="absolute inset-3 rounded-full border border-gold-500/20"></div>
+                        <div class="absolute inset-7 rounded-full border border-gold-500/20"></div>
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-gold-600 to-gold-400 flex items-center justify-center shadow-lg">
+                            <i id="public-center-icon" class="fa-solid fa-question text-navy-950 text-2xl sm:text-3xl font-black"></i>
+                        </div>
+                    </div>
+
+                    <span id="public-badge-status" class="px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-300 font-bold text-xs sm:text-sm uppercase tracking-widest mb-4">
+                        Endevina la cançó!
+                    </span>
+
+                    <!-- Títol ocult o revelat -->
+                    <h2 id="public-song-display" class="font-display text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight max-w-4xl leading-tight mb-3">
+                        Escolta amb atenció... 🎧
+                    </h2>
+
+                    <p id="public-subtitle-display" class="text-slate-400 text-base sm:text-xl max-w-xl">
+                        Si tens aquesta cançó al teu cartró, marca-la!
+                    </p>
+                </div>
+
+                <!-- Controls inferiors discrets per al presentador -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-6 border-t border-gold-500/20 relative z-10">
+                    <button onclick="drawNextSong()" class="px-6 py-3 bg-gradient-to-r from-gold-600 to-gold-400 hover:from-gold-500 hover:to-gold-300 text-navy-950 font-display font-extrabold rounded-2xl shadow-lg transition transform active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-shuffle"></i>
+                        <span>Següent Cançó</span>
+                    </button>
+
+                    <button id="btn-pause-play-public" onclick="toggleAudioPlayback()" class="px-5 py-3 bg-navy-900 hover:bg-navy-800 border border-gold-500/30 text-gold-300 font-bold rounded-2xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-pause"></i>
+                        <span>Pausar Música</span>
+                    </button>
+
+                    <button id="btn-toggle-reveal" onclick="toggleRevealPublicSong()" class="px-5 py-3 bg-navy-900 hover:bg-navy-800 border border-gold-500/30 text-amber-300 font-bold rounded-2xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Mostrar Resposta</span>
+                    </button>
+
+                    <button onclick="triggerCelebration('linea')" class="px-4 py-3 bg-gold-500/10 hover:bg-gold-500/20 text-gold-300 border border-gold-500/30 rounded-2xl font-bold text-sm transition">
+                        🎶 Línia
+                    </button>
+
+                    <button onclick="triggerCelebration('bingo')" class="px-4 py-3 bg-gold-500 text-navy-950 hover:bg-gold-400 rounded-2xl font-extrabold text-sm transition">
+                        🏆 Bingo
+                    </button>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <!-- Peu de pàgina -->
-    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500 no-print">
-        <p>Bingo Musical Interactiu &bull; Creat per animar les teves festes, sopars i trobades.</p>
+    <!-- Peu de pàgina amb signatura de marca -->
+    <footer class="border-t border-gold-500/15 py-6 text-center text-xs text-slate-400 no-print">
+        <p class="font-serifBrand tracking-wider text-gold-400/90 font-semibold mb-1">CARLES FERNANDEZ RIVERO &bull; MENTOR 4.0</p>
+        <p class="text-slate-500">Bingo Musical Interactiu &bull; Creat per animar les teves festes, sopars i trobades.</p>
     </footer>
 
     <!-- ========================================== -->
@@ -505,6 +657,7 @@
         let drawnSongs = [];        // Cançons que ja han sortit (en ordre)
         let currentSong = null;     // Cançó actual
         let generatedCards = [];    // Cartrons generats
+        let isPublicRevealed = false; // Controla si la cançó actual es mostra a la pantalla del públic
 
         // Llistes predefinides d'exemple
         const PRESETS = {
@@ -621,6 +774,12 @@
         // --- INICIALITZACIÓ ---
         window.onload = function() {
             const textarea = document.getElementById('songs-textarea');
+            const audioEl = document.getElementById('music-audio-player');
+
+            // Sincronitzar l'estat dels botons de pausa/reproducció quan l'àudio s'atura o es reprèn
+            audioEl.addEventListener('play', syncAudioButtonsUI);
+            audioEl.addEventListener('pause', syncAudioButtonsUI);
+            audioEl.addEventListener('ended', syncAudioButtonsUI);
             
             // Escoltar canvis al textarea per actualitzar la llista i reiniciar el bombo si canvia
             textarea.addEventListener('input', () => {
@@ -717,23 +876,23 @@
             }
 
             // Amagar totes les seccions
-            ['setup', 'cards', 'play'].forEach(t => {
+            ['setup', 'cards', 'play', 'public'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${t}`);
-                btn.classList.remove('bg-fuchsia-600', 'text-white', 'shadow-md');
-                btn.classList.add('text-slate-400');
+                btn.classList.remove('bg-gradient-to-r', 'from-gold-600', 'to-gold-500', 'text-navy-950', 'shadow-md', 'font-bold');
+                btn.classList.add('text-slate-400', 'font-semibold');
             });
 
             // Mostrar la seleccionada
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-${tabName}`);
-            activeBtn.classList.add('bg-fuchsia-600', 'text-white', 'shadow-md');
-            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('bg-gradient-to-r', 'from-gold-600', 'to-gold-500', 'text-navy-950', 'shadow-md', 'font-bold');
+            activeBtn.classList.remove('text-slate-400', 'font-semibold');
 
             // Accions específiques en entrar a cada pestanya
             if (tabName === 'cards' && generatedCards.length === 0) {
                 generateBingoCards();
-            } else if (tabName === 'play') {
+            } else if (tabName === 'play' || tabName === 'public') {
                 initGameBoard();
             }
         }
@@ -1007,20 +1166,23 @@
                 const selectedSongs = shuffleArray(allSongs).slice(0, cellsNeeded);
                 generatedCards.push({ id: i, songs: selectedSongs, cols, rows });
 
-                // Crear element HTML del cartró
+                // Crear element HTML del cartró amb identitat visual CFR
                 const cardEl = document.createElement('div');
-                cardEl.className = 'bingo-card-print bg-slate-900 border-2 border-slate-700 rounded-3xl p-5 shadow-xl flex flex-col justify-between';
+                cardEl.className = 'bingo-card-print bg-navy-900 border-2 border-gold-500/40 rounded-3xl p-5 shadow-xl flex flex-col justify-between';
                 
                 // Capçalera del cartró
                 let headerHTML = `
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                    <div class="flex items-center justify-between border-b border-gold-500/25 pb-3 mb-3">
                         <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-fuchsia-600 text-white font-display font-black text-xs flex items-center justify-center">
+                            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-gold-500 to-gold-600 text-navy-950 font-display font-black text-xs flex items-center justify-center">
                                 #${i}
                             </span>
-                            <span class="font-display font-extrabold text-sm tracking-wide uppercase">BINGO MUSICAL</span>
+                            <div>
+                                <span class="font-serifBrand font-bold text-xs tracking-wider text-gold-400 block leading-none">CFR &bull; BINGO MUSICAL</span>
+                                <span class="text-[9px] text-slate-400 tracking-widest uppercase">Mentor 4.0</span>
+                            </div>
                         </div>
-                        <span class="text-xs text-slate-400 font-medium">Cartró ${i} de ${numCards}</span>
+                        <span class="text-xs text-gold-300/80 font-medium">Cartró ${i}/${numCards}</span>
                     </div>
                 `;
 
@@ -1030,7 +1192,7 @@
                 selectedSongs.forEach(song => {
                     gridHTML += `
                         <button onclick="toggleCardCell(this)" 
-                            class="bingo-cell-print aspect-square p-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-center text-xs font-semibold leading-snug transition select-none break-words overflow-hidden">
+                            class="bingo-cell-print aspect-square p-2 rounded-xl bg-navy-950 hover:bg-navy-800 border border-navy-800 flex items-center justify-center text-center text-xs font-semibold leading-snug transition select-none break-words overflow-hidden">
                             ${escapeHTML(song)}
                         </button>
                     `;
@@ -1047,12 +1209,12 @@
 
         // Permet marcar caselles directament a la vista de cartrons (útil si algú juga amb tauleta/mòbil)
         function toggleCardCell(btn) {
-            btn.classList.toggle('bg-fuchsia-600');
-            btn.classList.toggle('text-white');
-            btn.classList.toggle('border-fuchsia-400');
-            btn.classList.toggle('bg-slate-950');
+            btn.classList.toggle('bg-gold-500');
+            btn.classList.toggle('text-navy-950');
+            btn.classList.toggle('font-extrabold');
+            btn.classList.toggle('border-gold-300');
+            btn.classList.toggle('bg-navy-950');
             btn.classList.toggle('line-through');
-            btn.classList.toggle('opacity-80');
         }
 
         // Funció dedicada per imprimir els cartrons en una finestra neta (evita bloquejos d'iframe)
@@ -1078,7 +1240,7 @@
                 cardsHTML += `
                     <div class="card">
                         <div class="card-header">
-                            <span class="title">🎵 BINGO MUSICAL</span>
+                            <span class="title">CFR &bull; BINGO MUSICAL <small style="font-weight:normal;font-size:10px;">(Mentor 4.0)</small></span>
                             <span class="badge">Cartró #${card.id}</span>
                         </div>
                         <div class="grid" style="grid-template-columns: repeat(${card.cols}, 1fr);">
@@ -1174,6 +1336,7 @@
             remainingSongs = [...allSongs];
             drawnSongs = [];
             currentSong = null;
+            isPublicRevealed = false;
         }
 
         function initGameBoard() {
@@ -1211,18 +1374,19 @@
             
             currentSong = chosen;
             drawnSongs.unshift(chosen); // Afegir al principi de l'historial
+            isPublicRevealed = false;   // Amagar automàticament per al públic en treure nova cançó
 
             updatePlayUI();
             renderMasterBoard();
 
-            // Si l'auto-reproducció està activada, buscar i fer sonar la cançó
-            const autoPlay = document.getElementById('auto-play-toggle').checked;
-            if (autoPlay) {
+            // Reproduir fragment d'àudio automàticament si l'opció està activa
+            const autoPlayEnabled = document.getElementById('auto-play-toggle').checked;
+            if (autoPlayEnabled) {
                 playSongAudio(chosen);
             }
         }
 
-        // Funció per buscar i reproduir l'àudio de la cançó via JSONP d'iTunes (100% compatible amb GitHub Pages)
+        // Cerca i reprodueix el fragment oficial de 30 segons via JSONP d'iTunes (funciona a GitHub Pages)
         async function playSongAudio(songName) {
             const wrapper = document.getElementById('audio-player-wrapper');
             const audioEl = document.getElementById('music-audio-player');
@@ -1231,41 +1395,100 @@
             const trackNameEl = document.getElementById('track-name');
             const trackArtistEl = document.getElementById('track-artist');
 
-            wrapper.classList.remove('hidden');
-            statusEl.textContent = 'Buscant àudio...';
-            statusEl.className = 'text-[11px] font-bold text-fuchsia-400 animate-pulse';
-            trackNameEl.textContent = songName;
-            trackArtistEl.textContent = 'Cercant pista oficial...';
-            artworkEl.src = 'https://placehold.co/100x100/1e293b/d946ef?text=🎵';
+            statusEl.textContent = 'Buscant pista...';
+            statusEl.className = 'text-[11px] font-medium text-amber-400 animate-pulse';
 
-            try {
-                // Netegem guions o caràcters rars per millorar la precisió de la cerca
-                const cleanQuery = songName.replace(/\s*-\s*/g, ' ').replace(/\(.*?\)/g, '').trim();
-                const results = await fetchItunesJSONP(cleanQuery, 3);
-                const track = results.find(r => r.previewUrl);
+            // Netejar guions i parèntesis per millorar la precisió de la cerca
+            const cleanQuery = songName.replace(/[-–—]/g, ' ').replace(/\(.*?\)|\[.*?\]/g, '').replace(/\s+/g, ' ').trim();
+            const results = await fetchItunesJSONP(cleanQuery, 5);
 
-                if (track) {
-                    trackNameEl.textContent = track.trackName || songName;
-                    trackArtistEl.textContent = track.artistName || '';
-                    if (track.artworkUrl100) {
-                        artworkEl.src = track.artworkUrl100;
-                    }
+            // Buscar el primer resultat que tingui previsualització d'àudio
+            const track = results.find(item => item.previewUrl);
 
-                    audioEl.src = track.previewUrl;
+            if (track) {
+                wrapper.classList.remove('hidden');
+                artworkEl.src = track.artworkUrl100 || '';
+                trackNameEl.textContent = track.trackName || songName;
+                trackArtistEl.textContent = track.artistName || '';
+                
+                audioEl.src = track.previewUrl;
+                audioEl.volume = 0.85;
+                
+                try {
                     await audioEl.play();
-
                     statusEl.textContent = 'Sonant ▶';
                     statusEl.className = 'text-[11px] font-bold text-emerald-400';
-                } else {
-                    throw new Error('No s\'ha trobat previsualització');
+                } catch (err) {
+                    statusEl.textContent = 'Prem ▶ per sonar';
+                    statusEl.className = 'text-[11px] font-medium text-cyan-400';
                 }
-            } catch (error) {
-                console.warn("No s'ha pogut reproduir automàticament:", error);
-                trackArtistEl.textContent = 'No disponible aquí. Fes servir YouTube/Spotify 👇';
-                statusEl.textContent = 'Obre externament';
-                statusEl.className = 'text-[11px] font-bold text-amber-400';
+                syncAudioButtonsUI();
+            } else {
+                wrapper.classList.add('hidden');
                 audioEl.pause();
                 audioEl.src = '';
+                statusEl.textContent = 'Sense fragment (obre YouTube)';
+                statusEl.className = 'text-[11px] font-medium text-slate-400';
+                syncAudioButtonsUI();
+            }
+        }
+
+        // Control per pausar o reprendre la música en qualsevol moment
+        function toggleAudioPlayback() {
+            const audioEl = document.getElementById('music-audio-player');
+            if (!audioEl || !audioEl.src) {
+                showToast("No hi ha cap cançó carregada per pausar o reproduir.", "info");
+                return;
+            }
+
+            if (audioEl.paused) {
+                audioEl.play().catch(() => {});
+            } else {
+                audioEl.pause();
+            }
+            syncAudioButtonsUI();
+        }
+
+        function syncAudioButtonsUI() {
+            const audioEl = document.getElementById('music-audio-player');
+            const statusEl = document.getElementById('player-status');
+            const mainBtn = document.getElementById('btn-pause-play-main');
+            const publicBtn = document.getElementById('btn-pause-play-public');
+            const vinylEl = document.getElementById('public-vinyl');
+
+            if (!audioEl || !audioEl.src) return;
+
+            const isPaused = audioEl.paused;
+
+            if (mainBtn) {
+                mainBtn.innerHTML = isPaused
+                    ? `<i class="fa-solid fa-play text-xl text-emerald-400"></i>`
+                    : `<i class="fa-solid fa-pause text-xl text-amber-400"></i>`;
+                mainBtn.title = isPaused ? "Reprendre la música" : "Pausar la música";
+            }
+
+            if (publicBtn) {
+                publicBtn.innerHTML = isPaused
+                    ? `<i class="fa-solid fa-play text-emerald-400"></i> <span>Reprendre</span>`
+                    : `<i class="fa-solid fa-pause text-amber-400"></i> <span>Pausar Música</span>`;
+            }
+
+            if (statusEl && audioEl.src) {
+                if (isPaused) {
+                    statusEl.textContent = 'En pausa ⏸';
+                    statusEl.className = 'text-[11px] font-bold text-amber-400';
+                } else {
+                    statusEl.textContent = 'Sonant ▶';
+                    statusEl.className = 'text-[11px] font-bold text-emerald-400';
+                }
+            }
+
+            if (vinylEl && !isPublicRevealed && currentSong) {
+                if (isPaused) {
+                    vinylEl.classList.remove('animate-spin');
+                } else {
+                    vinylEl.classList.add('animate-spin');
+                }
             }
         }
 
@@ -1325,6 +1548,8 @@
                 statusEl.className = 'text-[11px] font-medium text-slate-500';
             }
 
+            updatePublicScreenUI();
+
             if (remainingSongs.length === 0 && allSongs.length > 0) {
                 drawBtn.disabled = true;
                 drawBtn.classList.add('opacity-50', 'cursor-not-allowed');
@@ -1333,6 +1558,74 @@
                 drawBtn.disabled = false;
                 drawBtn.classList.remove('opacity-50', 'cursor-not-allowed');
                 drawBtn.innerHTML = `<i class="fa-solid fa-shuffle"></i> <span>TREURE CANÇÓ</span>`;
+            }
+        }
+
+        // Actualitza la pantalla de projecció per al públic (sense mostrar el títol fins que es reveli)
+        function updatePublicScreenUI() {
+            const counterEl = document.getElementById('public-counter');
+            const badgeEl = document.getElementById('public-badge-status');
+            const songDisplayEl = document.getElementById('public-song-display');
+            const subtitleEl = document.getElementById('public-subtitle-display');
+            const centerIconEl = document.getElementById('public-center-icon');
+            const vinylEl = document.getElementById('public-vinyl');
+            const revealBtn = document.getElementById('btn-toggle-reveal');
+
+            if (!counterEl) return;
+
+            counterEl.textContent = `Cançons jugades: ${drawnSongs.length} / ${allSongs.length}`;
+
+            if (!currentSong) {
+                badgeEl.textContent = "Preparats per començar";
+                badgeEl.className = "px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs sm:text-sm uppercase tracking-widest mb-4";
+                songDisplayEl.textContent = "Benvinguts al Bingo Musical! 🎵";
+                subtitleEl.textContent = "Prepara el teu cartró, aviat sonarà la primera cançó.";
+                centerIconEl.className = "fa-solid fa-music text-white text-2xl sm:text-3xl";
+                vinylEl.classList.remove('animate-spin');
+                revealBtn.disabled = true;
+                revealBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            revealBtn.disabled = false;
+            revealBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            if (isPublicRevealed) {
+                badgeEl.textContent = `Cançó #${drawnSongs.length} - Resposta`;
+                badgeEl.className = "px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs sm:text-sm uppercase tracking-widest mb-4";
+                songDisplayEl.textContent = currentSong;
+                subtitleEl.textContent = "Comprova si la tens al teu cartró!";
+                centerIconEl.className = "fa-solid fa-check text-navy-950 text-2xl sm:text-3xl";
+                vinylEl.classList.remove('animate-spin');
+                revealBtn.innerHTML = `<i class="fa-solid fa-eye-slash"></i> <span>Amagar Resposta</span>`;
+            } else {
+                badgeEl.textContent = `Cançó #${drawnSongs.length} - Endevina quina és!`;
+                badgeEl.className = "px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-300 font-bold text-xs sm:text-sm uppercase tracking-widest mb-4 animate-pulse";
+                songDisplayEl.textContent = "Quina cançó està sonant? 🎧";
+                subtitleEl.textContent = "Escolta la música amb atenció i busca-la al teu cartró!";
+                centerIconEl.className = "fa-solid fa-question text-navy-950 text-2xl sm:text-3xl font-black";
+                vinylEl.classList.add('animate-spin');
+                vinylEl.style.animationDuration = '6s';
+                revealBtn.innerHTML = `<i class="fa-solid fa-eye"></i> <span>Mostrar Resposta</span>`;
+            }
+        }
+
+        function toggleRevealPublicSong() {
+            if (!currentSong) return;
+            isPublicRevealed = !isPublicRevealed;
+            updatePublicScreenUI();
+        }
+
+        function toggleFullscreenPublic() {
+            const elem = document.getElementById('view-public');
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen().catch(() => {});
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
             }
         }
 
@@ -1350,19 +1643,19 @@
                 
                 let baseClasses = "text-left p-3 rounded-2xl border transition flex items-center justify-between gap-3 text-sm font-medium ";
                 if (isCurrent) {
-                    baseClasses += "bg-gradient-to-r from-fuchsia-600/30 to-purple-600/30 border-fuchsia-500 text-white shadow-lg shadow-fuchsia-500/10";
+                    baseClasses += "bg-gradient-to-r from-gold-600/30 to-gold-500/20 border-gold-400 text-white shadow-lg shadow-gold-500/10";
                 } else if (isDrawn) {
-                    baseClasses += "bg-cyan-950/40 border-cyan-500/40 text-cyan-200";
+                    baseClasses += "bg-gold-500/10 border-gold-500/35 text-gold-200";
                 } else {
-                    baseClasses += "bg-slate-950/60 border-slate-800/80 text-slate-400 hover:bg-slate-800/60 hover:text-slate-200";
+                    baseClasses += "bg-navy-950/70 border-navy-800 text-slate-400 hover:bg-navy-800/80 hover:text-slate-200";
                 }
 
                 item.className = baseClasses;
                 item.innerHTML = `
                     <span class="truncate">${escapeHTML(song)}</span>
                     ${isDrawn 
-                        ? `<span class="shrink-0 w-6 h-6 rounded-full ${isCurrent ? 'bg-fuchsia-500 text-white' : 'bg-cyan-500/20 text-cyan-400'} text-xs font-bold flex items-center justify-center">${drawOrder}</span>`
-                        : `<span class="shrink-0 w-6 h-6 rounded-full bg-slate-900 border border-slate-800 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-music text-[10px]"></i></span>`
+                        ? `<span class="shrink-0 w-6 h-6 rounded-full ${isCurrent ? 'bg-gold-400 text-navy-950' : 'bg-gold-500/25 text-gold-300'} text-xs font-extrabold flex items-center justify-center">${drawOrder}</span>`
+                        : `<span class="shrink-0 w-6 h-6 rounded-full bg-navy-900 border border-navy-800 text-slate-600 text-xs flex items-center justify-center"><i class="fa-solid fa-music text-[10px]"></i></span>`
                     }
                 `;
 
@@ -1378,25 +1671,103 @@
         }
 
         // --- CELEBRACIÓ (LÍNIA / BINGO) ---
+        let verificationSortAlpha = true;
+
         function triggerCelebration(type) {
             playSoundEffect('celebration');
             const modal = document.getElementById('celebration-modal');
             const icon = document.getElementById('celebration-icon');
             const title = document.getElementById('celebration-title');
             const subtitle = document.getElementById('celebration-subtitle');
+            const panel = document.getElementById('verification-panel');
+            const btnText = document.getElementById('btn-verification-text');
+            const searchInput = document.getElementById('verification-search');
 
             if (type === 'linea') {
                 icon.textContent = '🎶';
                 title.textContent = 'HAN CANTAT LÍNIA!';
-                subtitle.textContent = 'Revisa al tauler de comprovació que totes les cançons de la línia hagin sortit!';
+                subtitle.textContent = 'Revisa que totes les cançons de la línia hagin sortit!';
             } else {
                 icon.textContent = '🏆';
                 title.textContent = 'BINGO MUSICAL!';
-                subtitle.textContent = 'Enhorabona! Comprova totes les caselles del cartró guanyador amb el tauler.';
+                subtitle.textContent = 'Enhorabona! Comprova totes les caselles del cartró guanyador.';
             }
+
+            // Reiniciar estat del panell de comprovació
+            panel.classList.add('hidden');
+            searchInput.value = '';
+            btnText.textContent = `Comprovació: Veure només les cançons que han sortit (${drawnSongs.length})`;
+            renderVerificationSongs();
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function toggleVerificationList() {
+            const panel = document.getElementById('verification-panel');
+            const btnText = document.getElementById('btn-verification-text');
+            const isHidden = panel.classList.contains('hidden');
+
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                btnText.textContent = `Amagar llista de comprovació (${drawnSongs.length} cançons)`;
+                renderVerificationSongs();
+            } else {
+                panel.classList.add('hidden');
+                btnText.textContent = `Comprovació: Veure només les cançons que han sortit (${drawnSongs.length})`;
+            }
+        }
+
+        function toggleVerificationSort() {
+            verificationSortAlpha = !verificationSortAlpha;
+            const sortBtn = document.getElementById('btn-verification-sort');
+            sortBtn.innerHTML = verificationSortAlpha
+                ? `<i class="fa-solid fa-arrow-down-a-z mr-1"></i> Ordre: Alfabètic`
+                : `<i class="fa-solid fa-clock-rotate-left mr-1"></i> Ordre: Sortida`;
+            renderVerificationSongs();
+        }
+
+        function renderVerificationSongs() {
+            const listContainer = document.getElementById('verification-songs-list');
+            const searchTerm = (document.getElementById('verification-search').value || '').toLowerCase().trim();
+
+            if (drawnSongs.length === 0) {
+                listContainer.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">Encara no ha sortit cap cançó del bombo.</div>`;
+                return;
+            }
+
+            // Preparar llista amb el seu número d'ordre de sortida
+            let items = drawnSongs.map((song, idx) => ({
+                title: song,
+                order: drawnSongs.length - idx
+            }));
+
+            // Filtrar si s'està cercant
+            if (searchTerm) {
+                items = items.filter(item => item.title.toLowerCase().includes(searchTerm));
+            }
+
+            // Ordenar alfabèticament o per ordre de sortida
+            if (verificationSortAlpha) {
+                items.sort((a, b) => a.title.localeCompare(b.title, 'ca'));
+            }
+
+            if (items.length === 0) {
+                listContainer.innerHTML = `<div class="text-center py-4 text-red-400 text-xs font-semibold">Cap cançó que hagi sortit coincideix amb "${escapeHTML(searchTerm)}" ❌</div>`;
+                return;
+            }
+
+            listContainer.innerHTML = items.map(item => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-navy-900 border border-gold-500/20 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
+                        <span class="text-slate-100 font-medium truncate">${escapeHTML(item.title)}</span>
+                    </div>
+                    <span class="shrink-0 px-2 py-0.5 rounded-md bg-gold-500/15 text-gold-300 text-[11px] font-bold">
+                        #${item.order}
+                    </span>
+                </div>
+            `).join('');
         }
 
         function closeCelebration() {
