@@ -584,6 +584,14 @@
                                     <audio id="song-audio-element" controls class="w-full h-8 rounded-lg"></audio>
                                 </div>
                             </div>
+                            <div class="flex items-center gap-2 mt-2.5 pt-2.5 border-t border-gold-500/15">
+                                <button onclick="openCurrentSongExternal('youtube')" class="flex-1 py-1.5 px-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-200 text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-brands fa-youtube text-red-400"></i> Sencera a YouTube
+                                </button>
+                                <button onclick="openCurrentSongExternal('spotify')" class="flex-1 py-1.5 px-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-brands fa-spotify text-emerald-400"></i> Obrir a Spotify
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Botó Principal: Treure Cançó -->
@@ -711,6 +719,16 @@
                     <button onclick="replaySongAudio()" id="btn-public-replay" class="px-5 py-3 bg-navy-950 hover:bg-navy-800 border border-gold-500/30 text-gold-300 font-bold rounded-2xl transition flex items-center gap-2 disabled:opacity-40" disabled>
                         <i class="fa-solid fa-rotate-right"></i>
                         <span>+30s / Repetir</span>
+                    </button>
+
+                    <button onclick="openCurrentSongExternal('youtube')" id="btn-public-youtube" class="px-4 py-3 bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-200 font-bold text-sm rounded-2xl transition flex items-center gap-2 disabled:opacity-40" disabled>
+                        <i class="fa-brands fa-youtube text-red-400"></i>
+                        <span>Sencera (YouTube)</span>
+                    </button>
+
+                    <button onclick="openCurrentSongExternal('spotify')" id="btn-public-spotify" class="px-4 py-3 bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 font-bold text-sm rounded-2xl transition flex items-center gap-2 disabled:opacity-40" disabled>
+                        <i class="fa-brands fa-spotify text-emerald-400"></i>
+                        <span>Obrir a Spotify</span>
                     </button>
 
                     <button onclick="toggleRevealPublic()" id="btn-reveal-public" class="px-5 py-3 bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-200 font-bold rounded-2xl transition flex items-center gap-2">
@@ -1223,6 +1241,10 @@
 
             document.getElementById('current-song-label').textContent = `Cançó #${playedSongs.length} en joc`;
             document.getElementById('current-song-display').textContent = nextSong;
+            const ytBtn = document.getElementById('btn-public-youtube');
+            if (ytBtn) ytBtn.disabled = false;
+            const spBtn = document.getElementById('btn-public-spotify');
+            if (spBtn) spBtn.disabled = false;
 
             if (soundEnabled) playDrawSound();
             playSongAudio(nextSong);
@@ -1293,6 +1315,18 @@
             audioEl.currentTime = 0;
             audioEl.play().catch(() => {});
             showToast("Tornant a reproduir el fragment (30s)!", "info");
+        }
+
+        function openCurrentSongExternal(platform) {
+            if (!currentSong) {
+                showToast("Treu primer una cançó!", "info");
+                return;
+            }
+            const query = encodeURIComponent(currentSong);
+            const url = platform === 'spotify'
+                ? `https://open.spotify.com/search/${query}`
+                : `https://www.youtube.com/results?search_query=${query}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
         }
 
         function togglePlayPause() {
@@ -1422,6 +1456,10 @@
             document.getElementById('current-song-label').textContent = "Preparats per començar";
             document.getElementById('current-song-display').textContent = "Prem el botó per treure una cançó!";
             document.getElementById('audio-player-container').classList.add('hidden');
+            const ytBtn = document.getElementById('btn-public-youtube');
+            if (ytBtn) ytBtn.disabled = true;
+            const spBtn = document.getElementById('btn-public-spotify');
+            if (spBtn) spBtn.disabled = true;
             setPlayPauseButtonsUI(false);
             updateBoardUI();
             updatePublicScreenUI();
