@@ -415,80 +415,102 @@
                         </select>
                     </div>
 
-                    <div class="w-full md:w-auto">
-                        <label class="block text-xs text-slate-400 font-semibold mb-1">Icones / Logos (pots triar-ne diversos)</label>
-                        <div id="card-icons-selector" class="flex flex-wrap gap-1.5">
-                            <label class="cursor-pointer select-none">
-                                <input type="checkbox" value="cfr" checked onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-950 border border-navy-800 text-slate-300 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 peer-checked:text-gold-300 transition">CFR</span>
+                    <div class="w-full md:w-auto relative" id="icons-dropdown-wrapper">
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Icones / Logos (Impressió)</label>
+                        <button type="button" onclick="toggleIconsDropdown()" id="icons-dropdown-btn"
+                            class="w-full md:w-64 bg-navy-950 border border-navy-800 hover:border-gold-500/60 rounded-xl px-3 py-2 text-white text-sm font-medium focus:border-gold-500 outline-none flex items-center justify-between gap-2 transition">
+                            <span id="icons-dropdown-label" class="truncate">CFR (1 seleccionada)</span>
+                            <i class="fa-solid fa-chevron-down text-gold-400 text-xs shrink-0"></i>
+                        </button>
+                        <div id="card-icons-selector" class="hidden absolute left-0 mt-2 w-72 max-h-72 overflow-y-auto bg-navy-950 border border-gold-500/35 rounded-2xl p-2 shadow-2xl z-30 space-y-1">
+                            <label class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="cfr" checked onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-xs font-semibold text-gold-300">CFR - Logotip Carles F. Rivero</span>
                             </label>
-                            <label class="cursor-pointer select-none">
-                                <input type="checkbox" value="se_voc1" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-950 border border-navy-800 text-slate-300 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 peer-checked:text-gold-300 transition">SE Vallès Occ. I</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="se_voc1" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-xs font-semibold text-gold-300">SE Vallès Occ. I - Logotip</span>
                             </label>
-                            <label class="cursor-pointer select-none">
-                                <input type="checkbox" value="🎄" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎄</span>
+                            <div class="border-t border-navy-800 my-1"></div>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🎄" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🎄</span>
+                                <span class="text-xs text-slate-200">Nadal - Arbre</span>
                             </label>
-                            <label class="cursor-pointer select-none">
-                                <input type="checkbox" value="🎅" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎅</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🎅" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🎅</span>
+                                <span class="text-xs text-slate-200">Nadal - Pare Noel</span>
                             </label>
-                            <label class="cursor-pointer select-none">
-                                <input type="checkbox" value="❄️" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">❄️</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="❄️" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">❄️</span>
+                                <span class="text-xs text-slate-200">Nadal - Floc de neu</span>
                             </label>
-                            <label class="cursor-pointer select-none">
-                                <input type="checkbox" value="⭐" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">⭐</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="⭐" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">⭐</span>
+                                <span class="text-xs text-slate-200">Nadal - Estrella</span>
                             </label>
-                            <label class="cursor-pointer select-none">
-                                <input type="checkbox" value="🎁" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎁</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🎁" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🎁</span>
+                                <span class="text-xs text-slate-200">Nadal / Aniversari - Regal</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Sant Jordi">
-                                <input type="checkbox" value="🌹" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🌹</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🌹" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🌹</span>
+                                <span class="text-xs text-slate-200">Sant Jordi - Rosa</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Sant Jordi">
-                                <input type="checkbox" value="🐉" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🐉</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🐉" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🐉</span>
+                                <span class="text-xs text-slate-200">Sant Jordi - Drac</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Carnaval">
-                                <input type="checkbox" value="🎭" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎭</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🎭" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🎭</span>
+                                <span class="text-xs text-slate-200">Carnaval - Màscares</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Festa / Aniversari">
-                                <input type="checkbox" value="🎉" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎉</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🎉" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🎉</span>
+                                <span class="text-xs text-slate-200">Festa / Aniversari - Confeti</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Festa Major / Sant Joan">
-                                <input type="checkbox" value="🎆" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎆</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🎆" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🎆</span>
+                                <span class="text-xs text-slate-200">Festa Major / Sant Joan</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Castanyada / Tardor">
-                                <input type="checkbox" value="🌰" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🌰</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🌰" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🌰</span>
+                                <span class="text-xs text-slate-200">Castanyada / Tardor</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Halloween">
-                                <input type="checkbox" value="🎃" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎃</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🎃" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🎃</span>
+                                <span class="text-xs text-slate-200">Halloween - Carbassa</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Cap d'Any / Brindis">
-                                <input type="checkbox" value="🥂" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🥂</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🥂" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🥂</span>
+                                <span class="text-xs text-slate-200">Cap d'Any - Brindis</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Estiu">
-                                <input type="checkbox" value="☀️" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">☀️</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="☀️" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">☀️</span>
+                                <span class="text-xs text-slate-200">Estiu - Sol</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Música">
-                                <input type="checkbox" value="🎵" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎵</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🎵" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🎵</span>
+                                <span class="text-xs text-slate-200">Música - Nota musical</span>
                             </label>
-                            <label class="cursor-pointer select-none" title="Festa">
-                                <input type="checkbox" value="🪩" onchange="generateBingoCards()" class="peer sr-only">
-                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🪩</span>
+                            <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-navy-800 cursor-pointer select-none transition">
+                                <input type="checkbox" value="🪩" onchange="onIconsSelectionChange()" class="accent-gold-500 w-4 h-4 rounded">
+                                <span class="text-base leading-none">🪩</span>
+                                <span class="text-xs text-slate-200">Festa - Bola disco</span>
                             </label>
                         </div>
                     </div>
@@ -971,6 +993,39 @@
         }
 
         // --- GENERACIÓ DE CARTRONS (8 MIDES I FORMAT ALLARGAT) ---
+        function toggleIconsDropdown() {
+            const menu = document.getElementById('card-icons-selector');
+            menu.classList.toggle('hidden');
+        }
+
+        function onIconsSelectionChange() {
+            updateIconsDropdownLabel();
+            generateBingoCards();
+        }
+
+        function updateIconsDropdownLabel() {
+            const checked = Array.from(document.querySelectorAll('#card-icons-selector input[type="checkbox"]:checked'));
+            const label = document.getElementById('icons-dropdown-label');
+            if (!label) return;
+            if (checked.length === 0) {
+                label.textContent = 'Sense icones ni logos';
+            } else if (checked.length === 1) {
+                const v = checked[0].value;
+                label.textContent = v === 'cfr' ? 'CFR (1)' : (v === 'se_voc1' ? 'SE Vallès Occ. I (1)' : `${v} (1 seleccionada)`);
+            } else {
+                const preview = checked.map(cb => cb.value === 'cfr' ? 'CFR' : (cb.value === 'se_voc1' ? 'SE' : cb.value)).join(' ');
+                label.textContent = `${preview} (${checked.length})`;
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('icons-dropdown-wrapper');
+            const menu = document.getElementById('card-icons-selector');
+            if (wrapper && menu && !wrapper.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
         function generateBingoCards() {
             parseSongsFromTextarea();
             const numCards = parseInt(document.getElementById('num-cards-input').value) || 6;
