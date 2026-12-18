@@ -415,18 +415,82 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-xs text-slate-400 font-semibold mb-1">Icona / Logo (Impressió)</label>
-                        <select id="card-icon-select" onchange="generateBingoCards()" class="bg-navy-950 border border-navy-800 rounded-xl px-3 py-2 text-white font-medium focus:border-gold-500 outline-none">
-                            <option value="cfr" selected>Logotip CFR (Daurat)</option>
-                            <option value="se_voc1">Servei Educatiu Vallès Occ. I</option>
-                            <option value="🎄">🎄 Arbre de Nadal</option>
-                            <option value="🎅">🎅 Pare Noel</option>
-                            <option value="❄️">❄️ Floc de neu</option>
-                            <option value="⭐">⭐ Estrella</option>
-                            <option value="🎁">🎁 Regal</option>
-                            <option value="none">Sense icona</option>
-                        </select>
+                    <div class="w-full md:w-auto">
+                        <label class="block text-xs text-slate-400 font-semibold mb-1">Icones / Logos (pots triar-ne diversos)</label>
+                        <div id="card-icons-selector" class="flex flex-wrap gap-1.5">
+                            <label class="cursor-pointer select-none">
+                                <input type="checkbox" value="cfr" checked onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-950 border border-navy-800 text-slate-300 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 peer-checked:text-gold-300 transition">CFR</span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="checkbox" value="se_voc1" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-950 border border-navy-800 text-slate-300 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 peer-checked:text-gold-300 transition">SE Vallès Occ. I</span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="checkbox" value="🎄" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎄</span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="checkbox" value="🎅" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎅</span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="checkbox" value="❄️" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">❄️</span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="checkbox" value="⭐" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">⭐</span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="checkbox" value="🎁" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎁</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Sant Jordi">
+                                <input type="checkbox" value="🌹" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🌹</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Sant Jordi">
+                                <input type="checkbox" value="🐉" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🐉</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Carnaval">
+                                <input type="checkbox" value="🎭" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎭</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Festa / Aniversari">
+                                <input type="checkbox" value="🎉" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎉</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Festa Major / Sant Joan">
+                                <input type="checkbox" value="🎆" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎆</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Castanyada / Tardor">
+                                <input type="checkbox" value="🌰" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🌰</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Halloween">
+                                <input type="checkbox" value="🎃" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎃</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Cap d'Any / Brindis">
+                                <input type="checkbox" value="🥂" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🥂</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Estiu">
+                                <input type="checkbox" value="☀️" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">☀️</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Música">
+                                <input type="checkbox" value="🎵" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🎵</span>
+                            </label>
+                            <label class="cursor-pointer select-none" title="Festa">
+                                <input type="checkbox" value="🪩" onchange="generateBingoCards()" class="peer sr-only">
+                                <span class="inline-flex items-center px-2 py-1.5 rounded-xl text-sm bg-navy-950 border border-navy-800 peer-checked:bg-gold-500/20 peer-checked:border-gold-500 transition">🪩</span>
+                            </label>
+                        </div>
                     </div>
 
                     <button onclick="generateBingoCards()" class="mt-5 px-5 py-2.5 bg-navy-800 hover:bg-navy-700 text-gold-300 border border-gold-500/30 font-bold rounded-xl shadow-lg transition flex items-center gap-2">
@@ -911,7 +975,7 @@
             parseSongsFromTextarea();
             const numCards = parseInt(document.getElementById('num-cards-input').value) || 6;
             const sizeVal = document.getElementById('card-size-select').value;
-            const iconVal = document.getElementById('card-icon-select') ? document.getElementById('card-icon-select').value : 'cfr';
+            const selectedIcons = Array.from(document.querySelectorAll('#card-icons-selector input[type="checkbox"]:checked')).map(cb => cb.value);
             
             const [cols, rows] = sizeVal.split('x').map(Number);
             const cellsNeeded = cols * rows;
@@ -925,47 +989,48 @@
             container.innerHTML = '';
             generatedCards = [];
 
-            let iconHTML = '';
-            if (iconVal === 'cfr') {
-                iconHTML = `
-                    <div class="w-8 h-6 flex items-center justify-center shrink-0">
-                        <svg viewBox="0 0 140 105" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <g stroke="#D4AF37" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
-                                <path d="M54 24 C30 24, 18 37, 18 52.5 C18 68, 30 81, 54 81 L54 62 L72 62"/>
-                                <path d="M54 32 C35 32, 26 41, 26 52.5 C26 64, 35 73, 54 73 L54 54 L67 54"/>
-                                <path d="M54 24 L84 24 L84 32 L62 32 L62 46 L79 46"/>
-                                <path d="M90 24 L105 24 C118 24, 125 32, 125 42 C125 51, 118 58, 106 59 L126 81 L115 81 L96 59 L90 59 L90 81"/>
-                                <path d="M90 32 L104 32 C112 32, 117 36, 117 42 C117 48, 112 52, 104 52 L90 52"/>
-                            </g>
-                        </svg>
-                    </div>`;
-            } else if (iconVal === 'se_voc1') {
-                iconHTML = `
-                    <div class="bg-white rounded-md px-1.5 py-0.5 flex items-center justify-center shrink-0">
-                        <svg viewBox="0 0 210 130" class="h-8 w-auto" xmlns="http://www.w3.org/2000/svg">
-                            <text x="2" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="33" fill="#000000" letter-spacing="-1">servei</text>
-                            <text x="2" y="60" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="33" fill="#000000" letter-spacing="-1">educatiu</text>
-                            <circle cx="163" cy="48" r="10" fill="none" stroke="#dc2626" stroke-width="4.5"/>
-                            <circle cx="163" cy="48" r="2.8" fill="#dc2626"/>
-                            <text x="2" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="31" fill="#63700d" letter-spacing="-1">del vallès</text>
-                            <text x="2" y="122" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="31" fill="#63700d" letter-spacing="-1">occidental I</text>
-                        </svg>
-                    </div>`;
-            } else if (iconVal !== 'none') {
-                iconHTML = `<span class="text-xl leading-none shrink-0">${iconVal}</span>`;
-            }
+            let iconHTML = selectedIcons.map(iconVal => {
+                if (iconVal === 'cfr') {
+                    return `
+                        <div class="w-8 h-6 flex items-center justify-center shrink-0">
+                            <svg viewBox="0 0 140 105" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g stroke="#D4AF37" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+                                    <path d="M54 24 C30 24, 18 37, 18 52.5 C18 68, 30 81, 54 81 L54 62 L72 62"/>
+                                    <path d="M54 32 C35 32, 26 41, 26 52.5 C26 64, 35 73, 54 73 L54 54 L67 54"/>
+                                    <path d="M54 24 L84 24 L84 32 L62 32 L62 46 L79 46"/>
+                                    <path d="M90 24 L105 24 C118 24, 125 32, 125 42 C125 51, 118 58, 106 59 L126 81 L115 81 L96 59 L90 59 L90 81"/>
+                                    <path d="M90 32 L104 32 C112 32, 117 36, 117 42 C117 48, 112 52, 104 52 L90 52"/>
+                                </g>
+                            </svg>
+                        </div>`;
+                } else if (iconVal === 'se_voc1') {
+                    return `
+                        <div class="bg-white rounded-md px-1.5 py-0.5 flex items-center justify-center shrink-0">
+                            <svg viewBox="0 0 210 130" class="h-7 w-auto" xmlns="http://www.w3.org/2000/svg">
+                                <text x="2" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="33" fill="#000000" letter-spacing="-1">servei</text>
+                                <text x="2" y="60" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="33" fill="#000000" letter-spacing="-1">educatiu</text>
+                                <circle cx="163" cy="48" r="10" fill="none" stroke="#dc2626" stroke-width="4.5"/>
+                                <circle cx="163" cy="48" r="2.8" fill="#dc2626"/>
+                                <text x="2" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="31" fill="#63700d" letter-spacing="-1">del vallès</text>
+                                <text x="2" y="122" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="31" fill="#63700d" letter-spacing="-1">occidental I</text>
+                            </svg>
+                        </div>`;
+                } else {
+                    return `<span class="text-xl leading-none shrink-0">${iconVal}</span>`;
+                }
+            }).join('');
 
             for (let i = 1; i <= numCards; i++) {
                 const selectedSongs = shuffleArray(allSongs).slice(0, cellsNeeded);
-                generatedCards.push({ id: i, songs: selectedSongs, cols, rows, icon: iconVal });
+                generatedCards.push({ id: i, songs: selectedSongs, cols, rows, icons: selectedIcons });
 
                 const cardEl = document.createElement('div');
                 cardEl.className = 'bingo-card-print bg-navy-900 border-2 border-gold-500/40 rounded-3xl p-5 shadow-xl flex flex-col justify-between';
                 
                 let headerHTML = `
-                    <div class="flex items-center justify-between border-b border-gold-500/25 pb-3 mb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-gold-500 to-gold-600 text-navy-950 font-display font-black text-xs flex items-center justify-center">
+                    <div class="flex items-center justify-between border-b border-gold-500/25 pb-3 mb-3 gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-gold-500 to-gold-600 text-navy-950 font-display font-black text-xs flex items-center justify-center shrink-0">
                                 #${i}
                             </span>
                             ${iconHTML}
@@ -974,7 +1039,7 @@
                                 <span class="text-[9px] text-slate-400 tracking-widest uppercase">Mentor 4.0</span>
                             </div>
                         </div>
-                        <span class="text-xs text-gold-300/80 font-medium">Cartró ${i}/${numCards}</span>
+                        <span class="text-xs text-gold-300/80 font-medium shrink-0">Cartró ${i}/${numCards}</span>
                     </div>
                 `;
 
@@ -1015,31 +1080,33 @@
             }
             let cardsHTML = '';
             generatedCards.forEach(card => {
-                let iconPrintHTML = '';
-                if (card.icon === 'cfr') {
-                    iconPrintHTML = `
-                        <svg viewBox="0 0 140 105" style="width:28px;height:22px;vertical-align:middle;margin-right:6px;" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <g stroke="#B59226" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
-                                <path d="M54 24 C30 24, 18 37, 18 52.5 C18 68, 30 81, 54 81 L54 62 L72 62"/>
-                                <path d="M54 32 C35 32, 26 41, 26 52.5 C26 64, 35 73, 54 73 L54 54 L67 54"/>
-                                <path d="M54 24 L84 24 L84 32 L62 32 L62 46 L79 46"/>
-                                <path d="M90 24 L105 24 C118 24, 125 32, 125 42 C125 51, 118 58, 106 59 L126 81 L115 81 L96 59 L90 59 L90 81"/>
-                                <path d="M90 32 L104 32 C112 32, 117 36, 117 42 C117 48, 112 52, 104 52 L90 52"/>
-                            </g>
-                        </svg>`;
-                } else if (card.icon === 'se_voc1') {
-                    iconPrintHTML = `
-                        <svg viewBox="0 0 210 130" style="height:32px;width:auto;vertical-align:middle;margin-right:8px;" xmlns="http://www.w3.org/2000/svg">
-                            <text x="2" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="33" fill="#000000" letter-spacing="-1">servei</text>
-                            <text x="2" y="60" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="33" fill="#000000" letter-spacing="-1">educatiu</text>
-                            <circle cx="163" cy="48" r="10" fill="none" stroke="#dc2626" stroke-width="4.5"/>
-                            <circle cx="163" cy="48" r="2.8" fill="#dc2626"/>
-                            <text x="2" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="31" fill="#63700d" letter-spacing="-1">del vallès</text>
-                            <text x="2" y="122" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="31" fill="#63700d" letter-spacing="-1">occidental I</text>
-                        </svg>`;
-                } else if (card.icon && card.icon !== 'none') {
-                    iconPrintHTML = `<span style="font-size:20px;vertical-align:middle;margin-right:6px;">${card.icon}</span>`;
-                }
+                const iconsList = card.icons || [];
+                let iconPrintHTML = iconsList.map(iconVal => {
+                    if (iconVal === 'cfr') {
+                        return `
+                            <svg viewBox="0 0 140 105" style="width:28px;height:22px;vertical-align:middle;margin-right:6px;" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g stroke="#B59226" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+                                    <path d="M54 24 C30 24, 18 37, 18 52.5 C18 68, 30 81, 54 81 L54 62 L72 62"/>
+                                    <path d="M54 32 C35 32, 26 41, 26 52.5 C26 64, 35 73, 54 73 L54 54 L67 54"/>
+                                    <path d="M54 24 L84 24 L84 32 L62 32 L62 46 L79 46"/>
+                                    <path d="M90 24 L105 24 C118 24, 125 32, 125 42 C125 51, 118 58, 106 59 L126 81 L115 81 L96 59 L90 59 L90 81"/>
+                                    <path d="M90 32 L104 32 C112 32, 117 36, 117 42 C117 48, 112 52, 104 52 L90 52"/>
+                                </g>
+                            </svg>`;
+                    } else if (iconVal === 'se_voc1') {
+                        return `
+                            <svg viewBox="0 0 210 130" style="height:32px;width:auto;vertical-align:middle;margin-right:8px;" xmlns="http://www.w3.org/2000/svg">
+                                <text x="2" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="33" fill="#000000" letter-spacing="-1">servei</text>
+                                <text x="2" y="60" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="33" fill="#000000" letter-spacing="-1">educatiu</text>
+                                <circle cx="163" cy="48" r="10" fill="none" stroke="#dc2626" stroke-width="4.5"/>
+                                <circle cx="163" cy="48" r="2.8" fill="#dc2626"/>
+                                <text x="2" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="31" fill="#63700d" letter-spacing="-1">del vallès</text>
+                                <text x="2" y="122" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="31" fill="#63700d" letter-spacing="-1">occidental I</text>
+                            </svg>`;
+                    } else {
+                        return `<span style="font-size:20px;vertical-align:middle;margin-right:6px;">${iconVal}</span>`;
+                    }
+                }).join('');
 
                 let cells = '';
                 card.songs.forEach(song => {
