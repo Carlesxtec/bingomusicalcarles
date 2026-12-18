@@ -708,6 +708,11 @@
                         <span id="public-play-pause-text">Pausar</span>
                     </button>
 
+                    <button onclick="replaySongAudio()" id="btn-public-replay" class="px-5 py-3 bg-navy-950 hover:bg-navy-800 border border-gold-500/30 text-gold-300 font-bold rounded-2xl transition flex items-center gap-2 disabled:opacity-40" disabled>
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>+30s / Repetir</span>
+                    </button>
+
                     <button onclick="toggleRevealPublic()" id="btn-reveal-public" class="px-5 py-3 bg-navy-800 hover:bg-navy-700 border border-gold-500/40 text-gold-200 font-bold rounded-2xl transition flex items-center gap-2">
                         <i class="fa-solid fa-eye"></i>
                         <span id="reveal-btn-text">Mostrar Resposta</span>
@@ -1232,6 +1237,7 @@
             const coverEl = document.getElementById('audio-cover');
             const pauseBtn = document.getElementById('btn-play-pause');
             const publicPauseBtn = document.getElementById('btn-public-play-pause');
+            const publicReplayBtn = document.getElementById('btn-public-replay');
 
             container.classList.remove('hidden');
             status.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Buscant fragment d'àudio...`;
@@ -1240,6 +1246,7 @@
             audioEl.src = '';
             pauseBtn.disabled = true;
             publicPauseBtn.disabled = true;
+            if (publicReplayBtn) publicReplayBtn.disabled = true;
 
             try {
                 const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(songName)}&media=music&entity=song&limit=1`);
@@ -1266,6 +1273,7 @@
 
                     pauseBtn.disabled = false;
                     publicPauseBtn.disabled = false;
+                    if (publicReplayBtn) publicReplayBtn.disabled = false;
                     await audioEl.play().catch(() => {
                         status.innerHTML = `<i class="fa-solid fa-circle-play text-gold-400"></i> Prem Play per escoltar el fragment`;
                         setPlayPauseButtonsUI(false);
@@ -1277,6 +1285,14 @@
                 console.error(err);
                 status.innerHTML = `<i class="fa-solid fa-circle-exclamation text-red-400"></i> Error cercant l'àudio`;
             }
+        }
+
+        function replaySongAudio() {
+            const audioEl = document.getElementById('song-audio-element');
+            if (!audioEl.src) return;
+            audioEl.currentTime = 0;
+            audioEl.play().catch(() => {});
+            showToast("Tornant a reproduir el fragment (30s)!", "info");
         }
 
         function togglePlayPause() {
