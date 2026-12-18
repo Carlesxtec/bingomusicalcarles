@@ -113,13 +113,13 @@
     <!-- Notificació / Toast personalitzat (Substitueix alert()) -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Modal de Celebració i Comprovació (Línia / Bingo) -->
+    <!-- Modal de Celebració i Comprovació (Línia / Quinto) -->
     <div id="celebration-modal" class="fixed inset-0 z-50 bg-navy-950/90 backdrop-blur-md hidden items-center justify-center p-4">
         <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 border-2 border-gold-500 rounded-3xl p-6 sm:p-8 max-w-2xl w-full text-center shadow-2xl animate-pop max-h-[90vh] flex flex-col">
             <div class="shrink-0">
                 <div id="celebration-icon" class="text-5xl mb-2">🎉</div>
                 <h2 id="celebration-title" class="font-serifBrand text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 mb-1">
-                    BINGO!
+                    Quinto!
                 </h2>
                 <p id="celebration-subtitle" class="text-slate-300 text-sm sm:text-base mb-4">
                     Comprova el cartró guanyador amb les cançons que ja han sortit!
@@ -196,7 +196,7 @@
                         </span>
                     </div>
                     <p class="text-xs text-slate-400 font-medium tracking-wide mt-0.5">
-                        BINGO MUSICAL INTERACTIU &bull; Edició Exclusiva
+                        QUINTO MUSICAL INTERACTIU &bull; Edició Exclusiva
                     </p>
                 </div>
             </div>
@@ -370,7 +370,7 @@
                     <div class="bg-gradient-to-br from-navy-900 to-navy-950 border border-gold-500/20 rounded-3xl p-6">
                         <h3 class="font-display text-base font-bold mb-3 text-gold-300 flex items-center gap-2">
                             <i class="fa-solid fa-circle-info text-gold-400"></i>
-                            Com funciona el Bingo Musical?
+                            Com funciona el Quinto Musical?
                         </h3>
                         <ul class="space-y-2.5 text-xs text-slate-400">
                             <li class="flex items-start gap-2">
@@ -523,8 +523,8 @@
                             <button onclick="triggerCelebration('linea')" class="py-3 px-4 bg-gold-500/10 hover:bg-gold-500/20 text-gold-300 border border-gold-500/35 rounded-2xl font-display font-bold text-base transition flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-lines-leaning"></i> LÍNIA!
                             </button>
-                            <button onclick="triggerCelebration('bingo')" class="py-3 px-4 bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-navy-950 rounded-2xl font-display font-extrabold text-base transition flex items-center justify-center gap-2 shadow-md">
-                                <i class="fa-solid fa-trophy"></i> BINGO!
+                            <button onclick="triggerCelebration('Quinto')" class="py-3 px-4 bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-navy-950 rounded-2xl font-display font-extrabold text-base transition flex items-center justify-center gap-2 shadow-md">
+                                <i class="fa-solid fa-trophy"></i> QUINTO!
                             </button>
                         </div>
                         <button onclick="resetGame()" class="w-full py-2.5 px-4 bg-navy-950 hover:bg-navy-800 text-slate-400 hover:text-gold-300 border border-navy-800 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 mt-2">
@@ -573,7 +573,7 @@
                     <div class="flex items-center gap-3 bg-navy-950/90 border border-gold-500/30 px-4 py-2 rounded-2xl">
                         <span class="font-serifBrand font-extrabold text-sm tracking-widest text-gold-400">CFR</span>
                         <span class="text-gold-500/40">|</span>
-                        <span class="font-display font-bold text-xs sm:text-sm tracking-wider uppercase text-slate-200">BINGO MUSICAL EN DIRECTE</span>
+                        <span class="font-display font-bold text-xs sm:text-sm tracking-wider uppercase text-slate-200">QUINTO MUSICAL EN DIRECTE</span>
                     </div>
 
                     <div class="flex items-center gap-3">
@@ -632,8 +632,8 @@
                         🎶 Línia
                     </button>
 
-                    <button onclick="triggerCelebration('bingo')" class="px-4 py-3 bg-gold-500 text-navy-950 hover:bg-gold-400 rounded-2xl font-extrabold text-sm transition">
-                        🏆 Bingo
+                    <button onclick="triggerCelebration('quinto')" class="px-4 py-3 bg-gold-500 text-navy-950 hover:bg-gold-400 rounded-2xl font-extrabold text-sm transition">
+                        🏆 Quinto
                     </button>
                 </div>
             </div>
@@ -644,7 +644,7 @@
     <!-- Peu de pàgina amb signatura de marca -->
     <footer class="border-t border-gold-500/15 py-6 text-center text-xs text-slate-400 no-print">
         <p class="font-serifBrand tracking-wider text-gold-400/90 font-semibold mb-1">CARLES FERNANDEZ RIVERO &bull; MENTOR 4.0</p>
-        <p class="text-slate-500">Bingo Musical Interactiu &bull; Creat per animar les teves festes, sopars i trobades.</p>
+        <p class="text-slate-500"> Quinto Musical Interactiu &bull; Creat per animar les teves festes, sopars i trobades.</p>
     </footer>
 
     <!-- ========================================== -->
@@ -852,7 +852,7 @@
                     synth.triggerAttackRelease("G4", "16n", now + 0.16);
                     synth.triggerAttackRelease("C5", "8n", now + 0.24);
                 } else if (type === 'celebration') {
-                    // Fanfàrria de Línia o Bingo
+                    // Fanfàrria de Línia o Quinto
                     const now = Tone.now();
                     synth.triggerAttackRelease(["C4", "E4", "G4"], "8n", now);
                     synth.triggerAttackRelease(["D4", "F4", "A4"], "8n", now + 0.15);
@@ -998,7 +998,7 @@
             const customApiKey = localStorage.getItem('bingo_custom_gemini_key') || "";
             let songList = [];
 
-            const promptText = `Genera una llista de 25 cançons molt conegudes, icòniques i ideals per a un Bingo Musical sobre: "${styleQuery}". Respon ÚNICAMENT amb un array JSON de strings en format "Artista - Títol". Sense text extra, sense explicacions i sense markdown. Exemple: ["Artista 1 - Cançó 1", "Artista 2 - Cançó 2"]`;
+            const promptText = `Genera una llista de 25 cançons molt conegudes, icòniques i ideals per a un Quinto Musical sobre: "${styleQuery}". Respon ÚNICAMENT amb un array JSON de strings en format "Artista - Títol". Sense text extra, sense explicacions i sense markdown. Exemple: ["Artista 1 - Cançó 1", "Artista 2 - Cançó 2"]`;
 
             // 1. Si l'usuari ha posat la seva clau de Gemini (o estem a l'editor)
             if (customApiKey) {
@@ -1178,7 +1178,7 @@
                                 #${i}
                             </span>
                             <div>
-                                <span class="font-serifBrand font-bold text-xs tracking-wider text-gold-400 block leading-none">CFR &bull; BINGO MUSICAL</span>
+                                <span class="font-serifBrand font-bold text-xs tracking-wider text-gold-400 block leading-none">CFR &bull; QUINTO MUSICAL</span>
                                 <span class="text-[9px] text-slate-400 tracking-widest uppercase">Mentor 4.0</span>
                             </div>
                         </div>
@@ -1240,7 +1240,7 @@
                 cardsHTML += `
                     <div class="card">
                         <div class="card-header">
-                            <span class="title">CFR &bull; BINGO MUSICAL <small style="font-weight:normal;font-size:10px;">(Mentor 4.0)</small></span>
+                            <span class="title">CFR &bull; QUINTO MUSICAL <small style="font-weight:normal;font-size:10px;">(Mentor 4.0)</small></span>
                             <span class="badge">Cartró #${card.id}</span>
                         </div>
                         <div class="grid" style="grid-template-columns: repeat(${card.cols}, 1fr);">
@@ -1255,7 +1255,7 @@
                 <html lang="ca">
                 <head>
                     <meta charset="UTF-8">
-                    <title>Imprimir Cartrons - Bingo Musical</title>
+                    <title>Imprimir Cartrons - Quinto Musical</title>
                     <style>
                         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
                         body { padding: 15mm; background: #fff; color: #111; }
@@ -1578,7 +1578,7 @@
             if (!currentSong) {
                 badgeEl.textContent = "Preparats per començar";
                 badgeEl.className = "px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs sm:text-sm uppercase tracking-widest mb-4";
-                songDisplayEl.textContent = "Benvinguts al Bingo Musical! 🎵";
+                songDisplayEl.textContent = "Benvinguts al Quinto Musical! 🎵";
                 subtitleEl.textContent = "Prepara el teu cartró, aviat sonarà la primera cançó.";
                 centerIconEl.className = "fa-solid fa-music text-white text-2xl sm:text-3xl";
                 vinylEl.classList.remove('animate-spin');
@@ -1689,7 +1689,7 @@
                 subtitle.textContent = 'Revisa que totes les cançons de la línia hagin sortit!';
             } else {
                 icon.textContent = '🏆';
-                title.textContent = 'BINGO MUSICAL!';
+                title.textContent = 'QUINTO MUSICAL!';
                 subtitle.textContent = 'Enhorabona! Comprova totes les caselles del cartró guanyador.';
             }
 
